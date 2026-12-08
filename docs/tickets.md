@@ -17,7 +17,7 @@ Built from [spec.md](spec.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.md).
 | 11 | Settings window and full tray menu              | 02             | [x]  |
 | 12 | Visual design pass (impeccable)                 | 08, 09, 10, 11 | [x]  |
 | 13 | App icon (impeccable)                           | 12             | [ ]  |
-| 14 | Main Window                                     | 12             | [ ]  |
+| 14 | Main Window                                     | 12             | [x]  |
 
 ---
 

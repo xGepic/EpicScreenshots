@@ -10,7 +10,8 @@ public partial class App : Application
     Mutex? singleInstance;
     WinForms.NotifyIcon? tray;
     CaptureHotkey? hotkey;
-    SettingsWindow? settingsWindow;
+    MainWindow? mainWindow;
+    CaptureSession? session;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -28,22 +29,24 @@ public partial class App : Application
         var renderer = new WpfRenderer();
         var view = new ShellView(renderer);
         var settings = new JsonSettingsStore(JsonSettingsStore.DefaultPath);
-        var session = new CaptureSession(new GdiScreenGrabber(), new WpfClipboard(), new PngFileStore(),
+        session = new CaptureSession(new GdiScreenGrabber(), new WpfClipboard(), new PngFileStore(),
             settings, new DialogPickers(), view, TimeProvider.System, renderer);
         view.Session = session;
         if (!session.Start()) { Shutdown(); return; }
 
-        hotkey = new CaptureHotkey(session.HotkeyPressed);
-        settingsWindow = new SettingsWindow(settings, hotkey);
+        hotkey = new CaptureHotkey(StartCapture);
+        mainWindow = new MainWindow(settings, hotkey, StartCapture);
         var menu = new WinForms.ContextMenuStrip();
-        menu.Items.Add("Capture", null, (_, _) => session.HotkeyPressed());
+        menu.Items.Add("Capture", null, (_, _) => StartCapture());
         menu.Items.Add("Open Screenshot Folder", null, (_, _) => OpenFolder(settings.Load().ScreenshotFolder));
-        menu.Items.Add("Settings", null, (_, _) => { settingsWindow.Show(); settingsWindow.Activate(); });
-        menu.Items.Add("Exit", null, (_, _) => { settingsWindow.AllowClose = true; Shutdown(); });
+        menu.Items.Add("Settings", null, (_, _) => ShowMainWindow());
+        menu.Items.Add("Exit", null, (_, _) => { mainWindow.AllowClose = true; Shutdown(); });
         tray = new WinForms.NotifyIcon
         {
             Icon = System.Drawing.SystemIcons.Application, Text = "EpicScreenshots", Visible = true, ContextMenuStrip = menu,
         };
+        tray.MouseClick += (_, args) => { if (args.Button == WinForms.MouseButtons.Left) ShowMainWindow(); };
+        ShowMainWindow();
 
         var wanted = settings.Load().CaptureHotkey;
         if (!hotkey.Register(wanted))
@@ -53,7 +56,27 @@ public partial class App : Application
                 "EpicScreenshots", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
-    static void OpenFolder(string? folder)
+    void ShowMainWindow()
+    {
+        mainWindow!.Show();
+        if (mainWindow.WindowState == WindowState.Minimized) mainWindow.WindowState = WindowState.Normal;
+        mainWindow.Activate();
+    }
+
+    /// Every Capture starts here, so the Main Window is never in it. It stays hidden afterwards.
+    void StartCapture()
+    {
+        // A modal dialog of the Main Window (folder picker, hotkey warning) is open: like the session's own pickers, ignore.
+        if (mainWindow!.IsVisible && !Native.IsWindowEnabled(new System.Windows.Interop.WindowInteropHelper(mainWindow).Handle)) return;
+        if (mainWindow.IsVisible)
+        {
+            mainWindow.Hide();
+            Native.DwmFlush(); // wait until the hidden window is gone from the composed screen
+        }
+        session!.HotkeyPressed();
+    }
+
+    internal static void OpenFolder(string? folder)
     {
         if (System.IO.Directory.Exists(folder))
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(folder) { UseShellExecute = true });

@@ -48,6 +48,7 @@ static class Native
     public const int WM_HOTKEY = 0x0312;
 
     [DllImport("dwmapi.dll")] public static extern int DwmFlush();
+    [DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr hwnd);
     [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
     public const int DWMWA_TRANSITIONS_FORCEDISABLED = 3;
     const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20, DWMWA_CAPTION_COLOR = 35;

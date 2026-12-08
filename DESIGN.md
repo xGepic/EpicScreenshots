@@ -149,7 +149,7 @@ A cool graphite stack with one blue for state, one deeper blue for the single co
 ### Neutral
 - **Capture Well** (capture-well): the darkest field, behind the Capture only, so the image is the brightest thing in the window.
 - **Graphite Ground** (graphite-ground): window background, segment-group wells, text-field fill.
-- **Panel** (panel): top rows, status line, Settings rows, buttons at rest, and the DWM caption color.
+- **Panel** (panel): top rows, status line, the Main Window header and settings column, buttons at rest, and the DWM caption color.
 - **Elevated** (elevated): hover fill for buttons and segments; tooltip background.
 - **Pressed** (pressed): button press fill.
 - **Seam** (seam): every 1 px divider and control border; also the switch track at rest.
@@ -173,8 +173,8 @@ A cool graphite stack with one blue for state, one deeper blue for the single co
 
 ### Hierarchy
 - **Body** (400, 13px): every control label, button, field, and checkbox caption. Window default.
-- **Helper** (400, 12px): muted explanatory lines under a field in Settings, and the "Blur Box has no settings" note.
-- **Label** (600, 11px, uppercase, muted): names a control group (COLOR, THICKNESS, FONT SIZE) in the Editor's style row and the label column in Settings (SCREENSHOT FOLDER, CAPTURE HOTKEY, AFTER COPY). A form label, attached to its controls; in Settings it is a real Label with an access key.
+- **Helper** (400, 12px): muted explanatory lines under a field in the Main Window, and the "Blur Box has no settings" note.
+- **Label** (600, 11px, uppercase, muted): names a control group (COLOR, THICKNESS, FONT SIZE) in the Editor's style row and the field labels in the Main Window (SCREENSHOT FOLDER, CAPTURE HOTKEY). A form label, attached to its controls; in the Main Window it is a real Label with an access key.
 - **Figure** (400, 12px mono): the status line and the font-size picker faces.
 
 ### Named Rules
@@ -186,7 +186,7 @@ The Editor is a DockPanel: two seamed rows on top, a 28 px status line at the bo
 
 Row 2 holds a fixed ItemHeight of 34 px so showing or hiding groups never changes the row's height and never shifts the Capture. The window sizes itself to the Capture once (SizeToContent), then switches to manual sizing after first layout, so switching tools never resizes the window. The Capture shows at 100% and only scales down to fit the primary display's working area.
 
-Settings is a single column of full-width seamed rows (16 px by 12 px padding), a 150 px label column on the left, 320 px fields.
+The Main Window is 1000 px wide in two columns split by a seam. Left, on the ground: a panel header with the big Capture button (the window's one filled control) and "or press [hotkey] anywhere", then RECENT CAPTURES as a wrap of thumbnails, four per row. Right, a 360 px panel column: SETTINGS with each field's caps label stacked above it (20 px insets, 18 px between fields), then a seam and KEYS as a key-cap column beside muted descriptions. The window sizes to its height and does not resize.
 
 Spacing rhythm: 2 px segment inset, 6 px between adjacent buttons, 8 px to 12 px panel insets, 16 px well padding, 24 px between groups.
 
@@ -228,7 +228,13 @@ A run of choices inside one seamed well; the checked one lights blue.
 ### Inputs / Fields
 - **Style:** graphite-ground fill, 1 px seam border, 4 px radius, 5 px by 8 px padding, ink text and caret, action-blue selection.
 - **Focus:** border turns signal blue; no separate focus ring.
-- **Context menu:** none on the read-only Settings fields (the stock menu is light-only). The Text Box typing field on the Capture keeps the stock field look and its menu, since removing them would change behavior.
+- **Context menu:** none on the read-only settings fields (the stock menu is light-only). The Text Box typing field on the Capture keeps the stock field look and its menu, since removing them would change behavior.
+
+### Key Caps
+A key name as printed on the keyboard: elevated fill, 1 px seam border with a 2 px bottom edge, 4 px radius, 7 px by 1 px padding, ink text in the UI font (key names are words, not figures). Used for the hotkey beside the Capture button and in the KEYS list.
+
+### Recent Capture Thumbnails
+A 140 by 79 px frame on the well with a 1 px seam border, 4 px radius and 4 px inset; the image fits inside. Below it, the file time in 11px mono, muted. Hover turns the frame edge signal blue; the whole thumbnail is one button that opens the file. With no files, a muted line says so instead.
 
 ### Status Line (signature)
 A 28 px panel strip under a top seam, 12px mono, muted separators, figures in purple and the current tool in signal blue: `1040 × 600 px · 100% · 2 annotations · Highlight Box`. It is the Capture's live readout and updates on zoom.
