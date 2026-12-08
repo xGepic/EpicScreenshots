@@ -43,7 +43,7 @@ public partial class App : Application
         menu.Items.Add("Exit", null, (_, _) => { mainWindow.AllowClose = true; Shutdown(); });
         tray = new WinForms.NotifyIcon
         {
-            Icon = System.Drawing.SystemIcons.Application, Text = "EpicScreenshots", Visible = true, ContextMenuStrip = menu,
+            Icon = TrayIcon(), Text = "EpicScreenshots", Visible = true, ContextMenuStrip = menu,
         };
         tray.MouseClick += (_, args) => { if (args.Button == WinForms.MouseButtons.Left) ShowMainWindow(); };
         ShowMainWindow();
@@ -54,6 +54,13 @@ public partial class App : Application
                 $"{CaptureHotkey.Describe(wanted)} could not be registered as the Capture Hotkey. {CaptureHotkey.PrintScreenWarning} " +
                 "Until then, use Capture in the tray menu.",
                 "EpicScreenshots", MessageBoxButton.OK, MessageBoxImage.Warning);
+    }
+
+    /// The small frame of app.ico, picked for the current DPI so the tray gets the pixel-snapped 16/20/24 px art.
+    static System.Drawing.Icon TrayIcon()
+    {
+        using var stream = GetResourceStream(new Uri("pack://application:,,,/EpicScreenshots;component/app.ico")).Stream;
+        return new System.Drawing.Icon(stream, WinForms.SystemInformation.SmallIconSize);
     }
 
     void ShowMainWindow()

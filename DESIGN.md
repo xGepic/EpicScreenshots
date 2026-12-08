@@ -236,6 +236,12 @@ A key name as printed on the keyboard: elevated fill, 1 px seam border with a 2 
 ### Recent Capture Thumbnails
 A 140 by 79 px frame on the well with a 1 px seam border, 4 px radius and 4 px inset; the image fits inside. Below it, the file time in 11px mono, muted. Hover turns the frame edge signal blue; the whole thumbnail is one button that opens the file. With no files, a muted line says so instead.
 
+### App Icon
+`src/EpicScreenshots/app.ico`, used by the exe, the tray and every window (via the DarkWindow style). Four signal-blue crop corners frame a solid action-blue square: the Region and the mark. Drawn per size on whole pixels, never scaled from one master, so 16 px stays crisp in the tray. Frames 16, 20, 24, 32, 48, 64, 256, stored as PNG. Geometry for size s (all values rounded to whole pixels):
+- **Plate:** panel graphite, corner radius max(3, 0.2s), seam edge max(1, s/48) wide, edge color #2E3644.
+- **Corners:** arm thickness 1 px up to 20 px, else 0.07s; inset 0.19s; arm length 0.27s.
+- **Center:** square of 0.30s (adjusted to center on whole pixels), action blue.
+
 ### Status Line (signature)
 A 28 px panel strip under a top seam, 12px mono, muted separators, figures in purple and the current tool in signal blue: `1040 × 600 px · 100% · 2 annotations · Highlight Box`. It is the Capture's live readout and updates on zoom.
 

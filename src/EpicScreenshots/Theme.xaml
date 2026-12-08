@@ -35,6 +35,7 @@
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Icon" Value="pack://application:,,,/EpicScreenshots;component/app.ico" />
     </Style>
 
     <!-- Small semibold caps naming a control group. -->
