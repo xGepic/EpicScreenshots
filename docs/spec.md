@@ -8,15 +8,15 @@ I take screenshots all day at work, usually to show a colleague one specific par
 
 ## Solution
 
-EpicScreenshots is a small Windows tray app. Pressing the Capture Hotkey (Print Screen by default) freezes all monitors. I drag a Region on any one of them, and the Editor opens on my primary display. There I can add Annotations: Highlight Boxes, Arrows, Text Boxes and Blur Boxes, each with color and size options that the app remembers. I finish with one click. **Copy** puts the image on the clipboard. **Save** writes it to my Screenshot Folder. **Save As** writes it anywhere I choose. Closing the window Discards it. If I captured the wrong thing, **Retake** lets me drag a new Region without losing the old Capture until the new one exists. A Delete After Copy setting makes Copy leave no file behind.
+EpicScreenshots is a small Windows tray app with a Main Window that opens when I start it or click the tray icon. The Main Window has a big Capture button, my Recent Captures, the settings and a short list of keys; closing it hides it to the tray. Pressing the Capture Hotkey (Print Screen by default) freezes all monitors. I drag a Region on any one of them, and the Editor opens on my primary display. There I can add Annotations: Highlight Boxes, Arrows, Text Boxes and Blur Boxes, each with color and size options that the app remembers. I finish with one click. **Copy** puts the image on the clipboard. **Save** writes it to my Screenshot Folder. **Save As** writes it anywhere I choose. Closing the window Discards it. If I captured the wrong thing, **Retake** lets me drag a new Region without losing the old Capture until the new one exists. A Delete After Copy setting makes Copy leave no file behind.
 
 ## User Stories
 
 ### App lifecycle
-1. As a user, I want to start the app manually and have it stay in the system tray, so that it's ready all day without a window in my way.
+1. As a user, I want to start the app manually and have it stay in the system tray when I close its Main Window, so that it's ready all day without a window in my way.
 2. As a user, I want the app not to start automatically with Windows, so that I decide when it runs.
-3. As a user, I want a tray menu with Capture, Open Screenshot Folder, Settings and Exit, so that I can reach everything without a main window.
-4. As a user, I want closing the Settings window to only hide it, so that the app keeps running in the tray.
+3. As a user, I want a tray menu with Capture, Open Screenshot Folder, Settings and Exit, so that I can reach everything from the tray. Settings opens the Main Window.
+4. As a user, I want closing the Main Window to only hide it, so that the app keeps running in the tray.
 5. As a user, I want Exit in the tray menu to be the only way to quit, so that I don't stop the app by accident.
 6. As a user, I want starting the exe again to do nothing while the app is already running, so that two copies never fight over the Capture Hotkey.
 7. As a first-time user, I want to be asked for my Screenshot Folder on first start, so that Captures go where I want from the beginning.
@@ -85,8 +85,18 @@ EpicScreenshots is a small Windows tray app. Pressing the Capture Hotkey (Print 
 58. As a user, I want the old Capture only discarded once I've dragged the new Region, so that I never lose work by cancelling.
 
 ### Settings
-59. As a user, I want a Settings window where I can change the Screenshot Folder, the Capture Hotkey and Delete After Copy, so that everything configurable is in one place.
+59. As a user, I want the settings in the Main Window, where I can change the Screenshot Folder, the Capture Hotkey and Delete After Copy, so that everything configurable is in one place.
 60. As a user, I want my settings kept between restarts, so that I configure the app once.
+
+### Main Window
+61. As a user, I want the Main Window to open when I start the app and when I click the tray icon, so that I have a home for the app.
+62. As a user, I want a big Capture button in the Main Window, with the Capture Hotkey shown next to it, so that I can start a Capture and learn the key.
+63. As a user, I want the Main Window hidden before the screens are grabbed, and to stay hidden after the Capture, so that it never appears in a Capture.
+64. As a user, I want my Recent Captures (the newest PNGs in the Screenshot Folder) shown as thumbnails, newest first, so that I can find a recent screenshot quickly.
+65. As a user, I want clicking a Recent Capture to open it in my default image viewer, so that I can look at it or share it.
+66. As a user, I want the Recent Captures to refresh whenever the Main Window is shown, so that new files appear.
+67. As a user, I want a short list of the keys (Capture Hotkey, Esc, Del, Ctrl+Z, Ctrl+Y, Ctrl+C, double-click to edit a Text Box) in the Main Window, so that I can look them up.
+68. As a user, I want the app to have its own icon in the tray, the taskbar, its windows and the exe, so that I can recognise it.
 
 ## Implementation Decisions
 
@@ -96,7 +106,7 @@ EpicScreenshots is a small Windows tray app. Pressing the Capture Hotkey (Print 
   - **Annotation model:** the list of Annotations on a Capture, with select, move, resize, restyle, delete and undo/redo. Part of the Capture Session.
   - **Renderer:** flattens a Capture and its Annotations into the final bitmap at physical pixel resolution, including the fixed strong blur under Blur Boxes.
   - **Ports** (interfaces the Capture Session depends on): screen grabber (one bitmap per monitor, with bounds and DPI scale), clipboard, file store, settings store, and folder/file pickers.
-  - **Shell** (thin WPF/Win32 glue): tray icon and menu, global hotkey registration, single-instance guard, Frozen Screen windows (one borderless topmost window per monitor), the Editor window, the Settings window. It translates UI events into Capture Session calls.
+  - **Shell** (thin WPF/Win32 glue): tray icon and menu, global hotkey registration, single-instance guard, Frozen Screen windows (one borderless topmost window per monitor), the Editor window, the Main Window (which hides itself before any Capture starts, and lists Recent Captures by reading the Screenshot Folder). It translates UI events into Capture Session calls.
 - **Settings persistence:** a JSON file in the user's app data folder. It holds the Screenshot Folder, Capture Hotkey, Delete After Copy and Tool Settings per Annotation kind.
 - **First start:** with no Screenshot Folder set, a folder picker opens. Cancelling exits the app.
 - **Hotkey:** registered with Win32 `RegisterHotKey`, default Print Screen. A failed registration produces a visible warning. A failed change in Settings keeps the previous hotkey.
@@ -105,6 +115,8 @@ EpicScreenshots is a small Windows tray app. Pressing the Capture Hotkey (Print 
 - **Finishing actions:** Copy, Save and Save As all close the Editor. X is a Discard. Copy writes a file unless Delete After Copy is on. Save never touches the clipboard.
 - **Files:** PNG only, named by date and time down to the second.
 - **Blur Box:** a strong blur with a fixed strength and no user parameter. It has to be strong enough that text can't be reconstructed.
+- **Main Window:** opens at start (after the first-start folder prompt) and on a tray-icon click; tray Settings opens it too. The separate Settings window is gone; its controls move into the Main Window unchanged. Recent Captures: the newest 12 PNG files in the Screenshot Folder by modified time. Closing hides it; Exit in the tray menu still quits.
+- **App icon:** one multi-size .ico (16 to 256 px) used for the exe, the tray icon and every window. Designed with the impeccable design skill.
 - **Visual design** (color picker presentation, toolbar layout, Editor and Settings look) is decided separately with the impeccable design skill. This spec fixes behavior only.
 
 ## Testing Decisions
@@ -114,7 +126,7 @@ EpicScreenshots is a small Windows tray app. Pressing the Capture Hotkey (Print 
 - **Fakes at the ports:** the screen grabber returns known bitmaps for several monitors, including mixed DPI scales. The clipboard, file store, settings store and pickers record calls and return scripted answers.
 - **Rendering is tested through Copy output:** for example, pixels at a Highlight Box's outline have its color, the area under a Blur Box no longer matches the source pixels, and the output size equals the Region's physical pixel size on a scaled monitor.
 - **Covered behaviors:** Region clamping and mixed-DPI output size; Copy with Delete After Copy on and off; Save without clipboard; Save As destination; Discard writes nothing; Retake and hotkey-during-Editor keep the old Capture until a new Region, with Esc restoring it; Annotation add, move, resize, restyle, delete and undo/redo; Tool Settings remembered across Captures and restarts; first start without a Screenshot Folder; a missing Screenshot Folder on Save.
-- **Not automated (manual check):** hotkey registration, tray icon and menu, single-instance guard, Frozen Screen windows, Editor and Settings appearance.
+- **Not automated (manual check):** hotkey registration, tray icon and menu, single-instance guard, Frozen Screen windows, the Main Window (hiding before a Capture, Recent Captures), Editor and Main Window appearance, the app icon.
 - **Prior art:** none. This is a new repository, and these tests set the pattern.
 
 ## Out of Scope
@@ -127,7 +139,7 @@ EpicScreenshots is a small Windows tray app. Pressing the Capture Hotkey (Print 
 - Image formats other than PNG
 - Font choice for Text Boxes
 - Adjustable blur strength or pixelation
-- Uploading or sharing to online services, capture history, video or GIF recording
+- Uploading or sharing to online services, capture history beyond the Recent Captures list, video or GIF recording
 - More than one Editor at a time
 
 ## Further Notes

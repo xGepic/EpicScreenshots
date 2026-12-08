@@ -76,3 +76,13 @@ A setting that makes Copy leave no file behind.
 **Screenshot Folder**:
 The user-configured folder where Captures are saved as files named by date and time.
 _Avoid_: Output dir, save location
+
+### App
+
+**Main Window**:
+The app's home window: a Capture button, Recent Captures, the settings and a key list. Opens at start and from the tray; closing it hides it.
+_Avoid_: Dashboard, launcher, Settings window
+
+**Recent Captures**:
+The newest PNG files in the Screenshot Folder, shown as thumbnails in the Main Window.
+_Avoid_: History, gallery

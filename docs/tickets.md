@@ -16,6 +16,8 @@ Built from [spec.md](spec.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.md).
 | 10 | Blur Box                                        | 06             | [x]  |
 | 11 | Settings window and full tray menu              | 02             | [x]  |
 | 12 | Visual design pass (impeccable)                 | 08, 09, 10, 11 | [x]  |
+| 13 | App icon (impeccable)                           | 12             | [ ]  |
+| 14 | Main Window                                     | 12             | [ ]  |
 
 ---
 
@@ -191,3 +193,32 @@ Built from [spec.md](spec.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.md).
 - [ ] Editor toolbar, color presets/"Custom…" and style controls restyled
 - [ ] Settings window restyled
 - [ ] All Capture Session tests still pass; manual check of every Editor tool and Settings control
+
+## 13: App icon (impeccable)
+
+**What to build:** EpicScreenshots gets its own icon, designed with `/impeccable` to fit the dark look in DESIGN.md. One multi-size .ico is used for the exe, the tray icon and every window, so the taskbar button shows it too.
+
+**Blocked by:** 12
+
+**Status:** ready-for-agent
+
+- [ ] Icon designed with `/impeccable`, readable at 16 px in the tray
+- [ ] Multi-size .ico (16, 20, 24, 32, 48, 64, 256) in the app project
+- [ ] Used by the exe (ApplicationIcon), the tray icon and all windows
+- [ ] Manual check: tray, taskbar, title bars, exe in Explorer
+
+## 14: Main Window
+
+**What to build:** A Main Window opens when I start the app (after the first-start folder prompt) and when I click the tray icon; tray Settings opens it too. It has a big Capture button with the Capture Hotkey shown, my Recent Captures as thumbnails (newest 12 PNGs in the Screenshot Folder, click opens in the default viewer, refreshed whenever shown), the settings that used to be in the Settings window, and a short key list. Closing it hides it to the tray. Any Capture (button, hotkey or tray) hides it before the screens are grabbed, and it stays hidden afterwards. Its look follows DESIGN.md.
+
+**Blocked by:** 12
+
+**Status:** ready-for-agent
+
+- [ ] Main Window opens at start and on tray-icon click; tray Settings opens it; X hides it
+- [ ] Capture button with the hotkey shown; the window is hidden before the grab and stays hidden
+- [ ] Recent Captures: newest 12 PNGs, thumbnails, click opens the file, refresh on show, empty state
+- [ ] Settings controls moved in from the Settings window (behavior unchanged); the Settings window is removed
+- [ ] Key list
+- [ ] All tests still pass; manual check of every item above
+
