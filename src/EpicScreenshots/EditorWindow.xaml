@@ -1,0 +1,18 @@
+<Window x:Class="EpicScreenshots.EditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="EpicScreenshots" SizeToContent="WidthAndHeight"
+        WindowStartupLocation="Manual" Left="0" Top="0">
+    <DockPanel>
+        <!-- Look comes later via /impeccable (ticket 12). -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="4">
+            <Button Content="_Copy" Click="Copy_Click" Padding="10,3" Margin="2" />
+            <Button Content="_Save" Click="Save_Click" Padding="10,3" Margin="2" />
+            <Button Content="Save _As…" Click="SaveAs_Click" Padding="10,3" Margin="2" />
+            <Button Content="_Retake" Click="Retake_Click" Padding="10,3" Margin="2" />
+        </StackPanel>
+        <Viewbox StretchDirection="DownOnly">
+            <Image x:Name="CaptureImage" />
+        </Viewbox>
+    </DockPanel>
+</Window>

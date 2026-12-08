@@ -1,0 +1,134 @@
+# EpicScreenshots: Spec
+
+Vocabulary follows [GLOSSARY.md](../GLOSSARY.md). Framework choice: [ADR 0001](adr/0001-wpf-over-winui3.md).
+
+## Problem Statement
+
+I take screenshots all day at work, usually to show a colleague one specific part of my screen. The built-in tools take too many steps. I have to capture, open the image somewhere, draw a box around the important part, copy it, then clean up the file I never wanted to keep. Tools like ShareX can do it, but they're far bigger than I need. I want one key press, a drag, a quick markup and a paste, without leftover files unless I ask for them.
+
+## Solution
+
+EpicScreenshots is a small Windows tray app. Pressing the Capture Hotkey (Print Screen by default) freezes all monitors. I drag a Region on any one of them, and the Editor opens on my primary display. There I can add Annotations: Highlight Boxes, Arrows, Text Boxes and Blur Boxes, each with color and size options that the app remembers. I finish with one click. **Copy** puts the image on the clipboard. **Save** writes it to my Screenshot Folder. **Save As** writes it anywhere I choose. Closing the window Discards it. If I captured the wrong thing, **Retake** lets me drag a new Region without losing the old Capture until the new one exists. A Delete After Copy setting makes Copy leave no file behind.
+
+## User Stories
+
+### App lifecycle
+1. As a user, I want to start the app manually and have it stay in the system tray, so that it's ready all day without a window in my way.
+2. As a user, I want the app not to start automatically with Windows, so that I decide when it runs.
+3. As a user, I want a tray menu with Capture, Open Screenshot Folder, Settings and Exit, so that I can reach everything without a main window.
+4. As a user, I want closing the Settings window to only hide it, so that the app keeps running in the tray.
+5. As a user, I want Exit in the tray menu to be the only way to quit, so that I don't stop the app by accident.
+6. As a user, I want starting the exe again to do nothing while the app is already running, so that two copies never fight over the Capture Hotkey.
+7. As a first-time user, I want to be asked for my Screenshot Folder on first start, so that Captures go where I want from the beginning.
+8. As a first-time user, I want the app to exit if I cancel the folder prompt and ask again next start, so that it never runs half-configured.
+
+### Capture Hotkey
+9. As a user, I want Print Screen to be the default Capture Hotkey, so that capturing works the way I already expect.
+10. As a user, I want to change the Capture Hotkey in Settings by pressing the new key combination, so that I can pick a key that suits me.
+11. As a user, I want a warning when the chosen hotkey can't be registered, and the old hotkey kept, so that capturing never silently stops working.
+12. As a user, I want a warning at startup if the Capture Hotkey can't be registered (for example because Windows' Snipping Tool owns Print Screen), so that I know to change the Windows setting or pick another key.
+13. As a user, I want Capture in the tray menu to start a Capture too, so that I can capture even without the hotkey.
+
+### Frozen Screen and Region
+14. As a user, I want all monitors to freeze the moment I press the Capture Hotkey, so that tooltips, menus and videos stay exactly as they were.
+15. As a user with three monitors, I want to drag a Region on any one of them, so that I can capture whichever screen holds what I need.
+16. As a user, I want a drag to stay inside the monitor where it started, so that a Capture never crosses screens.
+17. As a user, I want a crosshair cursor while selecting, so that I can start the Region precisely.
+18. As a user, I want a live size readout while dragging, so that I know how big the Capture will be.
+19. As a user, I want everything outside the Region dimmed while dragging, so that I can see what will be captured.
+20. As a user, I want Esc to cancel the selection, so that I can back out without creating a Capture.
+21. As a user with monitors at different scaling, I want the Capture at the monitor's real pixel resolution, so that it's sharp and the right size.
+
+### Editor
+22. As a user, I want the Editor to open as soon as I finish dragging a Region, so that I can mark it up right away.
+23. As a user, I want the Editor to always open on my Windows primary display, so that I always know where to look.
+24. As a user, I want only one Editor open at a time, so that I never juggle half-finished Captures.
+25. As a user, I want the Capture shown at 100% when it fits and scaled down when it doesn't, so that I can see all of it while editing.
+
+### Annotations
+26. As a user, I want to draw a Highlight Box around something, so that the reader sees what matters.
+27. As a user, I want to set a Highlight Box's outline color and thickness, so that it stands out against any background.
+28. As a user, I want an optional semi-transparent fill on a Highlight Box, so that I can highlight an area like a marker pen.
+29. As a user, I want optional rounded corners on a Highlight Box, so that it looks softer when I prefer it.
+30. As a user, I want to draw an Arrow with a chosen color and thickness, so that I can point at something.
+31. As a user, I want to place a Text Box and type into it, so that I can explain what the reader is looking at.
+32. As a user, I want to set a Text Box's color, font size and optional background fill, so that the text stays readable on busy screenshots.
+33. As a user, I want to double-click a Text Box to edit its text, so that I can fix typos.
+34. As a user, I want to draw a Blur Box over sensitive data, so that names, emails and secrets can't be read in the shared image.
+35. As a user, I want the Blur Box to be strong enough that the content is truly unreadable, with no settings to tune, so that I can trust it without thinking.
+36. As a user, I want to draw several Annotations of any kind on one Capture, so that I can mark multiple things.
+37. As a user, I want to click an Annotation to select it, so that I can change it.
+38. As a user, I want to move a selected Annotation, so that I can fix its position.
+39. As a user, I want to resize a selected Highlight Box or Blur Box and drag an Arrow's end points, so that I can adjust them without redrawing.
+40. As a user, I want to change the color, thickness, font size or fill of a selected Annotation, so that I can restyle it after drawing.
+41. As a user, I want Del to delete the selected Annotation, so that I can remove mistakes quickly.
+42. As a user, I want Ctrl+Z to undo and Ctrl+Y to redo Annotation changes, so that I can experiment safely.
+43. As a user, I want a set of preset colors plus a "Custom…" option, so that common colors are one click away and any color is possible.
+44. As a user, I want each tool to remember its last color, thickness, font size and fill (Tool Settings), even across restarts, so that I don't set them up every time.
+
+### Finishing a Capture
+45. As a user, I want Copy (button or Ctrl+C) to put the annotated Capture on the clipboard and close the Editor, so that I can paste it straight into chat or email.
+46. As a user, I want Copy to also save the Capture to the Screenshot Folder by default, so that I have a record unless I opt out.
+47. As a user, I want a Delete After Copy setting that makes Copy leave no file behind, so that my folder doesn't fill up with throwaway images.
+48. As a user, I want Delete After Copy off on first start, so that nothing is lost before I've decided.
+49. As a user, I want Save to write the annotated Capture to the Screenshot Folder and close the Editor without touching the clipboard, so that saving and copying stay separate.
+50. As a user, I want Save As to let me choose a file location, then close the Editor, so that I can occasionally save somewhere special.
+51. As a user, I want saved files to be PNG and named by date and time, so that they sort chronologically and look sharp.
+52. As a user, I want closing the Editor with X to Discard the Capture with no file and no clipboard change, so that mistakes leave no trace.
+53. As a user, I want Save to ask for a new Screenshot Folder if the configured one no longer exists, so that a Capture is never silently lost.
+
+### Retake
+54. As a user, I want a Retake button in the Editor, so that I can capture again when I picked the wrong Region.
+55. As a user, I want the Editor hidden while the screens are frozen for a Retake, so that it doesn't appear in the new Capture.
+56. As a user, I want Esc during a Retake to bring me back to my old Capture with its Annotations, so that an accidental Retake costs nothing.
+57. As a user, I want pressing the Capture Hotkey while the Editor is open to behave exactly like Retake, so that starting a new Capture is always one key press.
+58. As a user, I want the old Capture only discarded once I've dragged the new Region, so that I never lose work by cancelling.
+
+### Settings
+59. As a user, I want a Settings window where I can change the Screenshot Folder, the Capture Hotkey and Delete After Copy, so that everything configurable is in one place.
+60. As a user, I want my settings kept between restarts, so that I configure the app once.
+
+## Implementation Decisions
+
+- **Platform and stack:** Windows only, C# with WPF on .NET 10 (LTS), shipped as a single exe. See ADR 0001 for why not WinUI 3.
+- **Modules:**
+  - **Capture Session** (headless, no WPF types): the deep module that owns the flow from a Capture request to a finished Capture. It takes Frozen Screen bitmaps, Region drags, Annotation commands and finishing actions (Copy, Save, Save As, Discard, Retake) and produces clipboard and file effects. It holds the Retake rules (old Capture kept until a new Region is dragged, Esc restores it), the Delete After Copy rule, the single-Editor rule, and clamping a Region to the monitor where the drag started.
+  - **Annotation model:** the list of Annotations on a Capture, with select, move, resize, restyle, delete and undo/redo. Part of the Capture Session.
+  - **Renderer:** flattens a Capture and its Annotations into the final bitmap at physical pixel resolution, including the fixed strong blur under Blur Boxes.
+  - **Ports** (interfaces the Capture Session depends on): screen grabber (one bitmap per monitor, with bounds and DPI scale), clipboard, file store, settings store, and folder/file pickers.
+  - **Shell** (thin WPF/Win32 glue): tray icon and menu, global hotkey registration, single-instance guard, Frozen Screen windows (one borderless topmost window per monitor), the Editor window, the Settings window. It translates UI events into Capture Session calls.
+- **Settings persistence:** a JSON file in the user's app data folder. It holds the Screenshot Folder, Capture Hotkey, Delete After Copy and Tool Settings per Annotation kind.
+- **First start:** with no Screenshot Folder set, a folder picker opens. Cancelling exits the app.
+- **Hotkey:** registered with Win32 `RegisterHotKey`, default Print Screen. A failed registration produces a visible warning. A failed change in Settings keeps the previous hotkey.
+- **Frozen Screen:** all monitors are grabbed at the moment of the hotkey, before any window appears.
+- **Editor placement:** always the Windows primary display.
+- **Finishing actions:** Copy, Save and Save As all close the Editor. X is a Discard. Copy writes a file unless Delete After Copy is on. Save never touches the clipboard.
+- **Files:** PNG only, named by date and time down to the second.
+- **Blur Box:** a strong blur with a fixed strength and no user parameter. It has to be strong enough that text can't be reconstructed.
+- **Visual design** (color picker presentation, toolbar layout, Editor and Settings look) is decided separately with the impeccable design skill. This spec fixes behavior only.
+
+## Testing Decisions
+
+- **One seam: the Capture Session.** Tests drive it the way the Shell would (hotkey pressed, drag, Annotation commands, finishing actions) and check only external results: what the fake clipboard received, what the fake file store wrote and under which name, and what the settings store holds. They don't check internal state or how the module is structured.
+- **Fakes at the ports:** the screen grabber returns known bitmaps for several monitors, including mixed DPI scales. The clipboard, file store, settings store and pickers record calls and return scripted answers.
+- **Rendering is tested through Copy output:** for example, pixels at a Highlight Box's outline have its color, the area under a Blur Box no longer matches the source pixels, and the output size equals the Region's physical pixel size on a scaled monitor.
+- **Covered behaviors:** Region clamping and mixed-DPI output size; Copy with Delete After Copy on and off; Save without clipboard; Save As destination; Discard writes nothing; Retake and hotkey-during-Editor keep the old Capture until a new Region, with Esc restoring it; Annotation add, move, resize, restyle, delete and undo/redo; Tool Settings remembered across Captures and restarts; first start without a Screenshot Folder; a missing Screenshot Folder on Save.
+- **Not automated (manual check):** hotkey registration, tray icon and menu, single-instance guard, Frozen Screen windows, Editor and Settings appearance.
+- **Prior art:** none. This is a new repository, and these tests set the pattern.
+
+## Out of Scope
+
+- macOS and Linux
+- Starting with Windows
+- Window snapping and a magnifier during Region selection
+- Captures that cross monitors
+- Tool keyboard shortcuts (only Ctrl+Z, Ctrl+Y, Del, Ctrl+C, Esc)
+- Image formats other than PNG
+- Font choice for Text Boxes
+- Adjustable blur strength or pixelation
+- Uploading or sharing to online services, capture history, video or GIF recording
+- More than one Editor at a time
+
+## Further Notes
+
+- Windows 11 assigns Print Screen to the Snipping Tool by default. To use the default Capture Hotkey, turn off **Settings → Accessibility → Keyboard → "Use the Print screen key to open screen capture"**. The startup warning should say so.

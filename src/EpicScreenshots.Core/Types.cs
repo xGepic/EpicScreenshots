@@ -1,0 +1,49 @@
+namespace EpicScreenshots.Core;
+
+/// 32-bit BGRA pixels, top-down, stride = Width * 4.
+public sealed record RawBitmap(int Width, int Height, byte[] Bgra)
+{
+    public RawBitmap Crop(PixelRect r)
+    {
+        var bytes = new byte[r.Width * r.Height * 4];
+        for (var y = 0; y < r.Height; y++)
+            Buffer.BlockCopy(Bgra, ((r.Y + y) * Width + r.X) * 4, bytes, y * r.Width * 4, r.Width * 4);
+        return new RawBitmap(r.Width, r.Height, bytes);
+    }
+}
+
+public readonly record struct PixelRect(int X, int Y, int Width, int Height)
+{
+    public bool IsEmpty => Width <= 0 || Height <= 0;
+    public bool Contains(int x, int y) => x >= X && x < X + Width && y >= Y && y < Y + Height;
+}
+
+/// A point in device-independent units, relative to a monitor's top-left corner.
+public readonly record struct DipPoint(double X, double Y);
+
+/// One monitor of the Frozen Screen. Bounds are physical pixels on the virtual desktop.
+public sealed record MonitorShot(PixelRect Bounds, double DpiScale, RawBitmap Pixels);
+
+/// A Win32 RegisterHotKey combination. Default: Print Screen, no modifiers.
+public sealed record Hotkey(uint Modifiers = 0, uint VirtualKey = 0x2C);
+
+public sealed record Settings
+{
+    public string? ScreenshotFolder { get; init; }
+    public Hotkey CaptureHotkey { get; init; } = new();
+    public bool DeleteAfterCopy { get; init; }
+    // Tool Settings (ticket 07) get their own property here; the JSON store ignores unknown fields.
+}
+
+public static class Region
+{
+    /// The Region a drag on one monitor's Frozen Screen selects, in that monitor's physical pixels.
+    /// The end point is clamped to the monitor, so a Region never crosses screens.
+    public static PixelRect FromDrag(MonitorShot monitor, DipPoint start, DipPoint end)
+    {
+        int Px(double dip, int max) => Math.Clamp((int)Math.Round(dip * monitor.DpiScale), 0, max);
+        int x1 = Px(start.X, monitor.Bounds.Width), x2 = Px(end.X, monitor.Bounds.Width);
+        int y1 = Px(start.Y, monitor.Bounds.Height), y2 = Px(end.Y, monitor.Bounds.Height);
+        return new PixelRect(Math.Min(x1, x2), Math.Min(y1, y2), Math.Abs(x2 - x1), Math.Abs(y2 - y1));
+    }
+}
