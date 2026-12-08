@@ -1,9 +1,10 @@
 using EpicScreenshots.Core;
+using EpicScreenshots.Rendering;
 
 namespace EpicScreenshots;
 
 /// Turns the Capture Session's view calls into windows, and window input into session calls.
-sealed class ShellView : ISessionView
+sealed class ShellView(WpfRenderer renderer) : ISessionView
 {
     readonly List<FrozenScreenWindow> frozen = [];
     EditorWindow? editor;
@@ -36,7 +37,7 @@ sealed class ShellView : ISessionView
     {
         if (editor == null)
         {
-            editor = new EditorWindow(Session);
+            editor = new EditorWindow(Session, renderer);
             var mine = editor;
             // X: the window is already closing, so forget it before Discard asks us to close it.
             mine.Closed += (_, _) => { if (editor == mine) { editor = null; Session.Discard(); } };
@@ -51,6 +52,8 @@ sealed class ShellView : ISessionView
         editor?.Hide();
         Native.DwmFlush(); // wait until the hidden Editor is gone from the composed screen
     }
+
+    public void UpdateEditor(EditorState state) => editor?.Update(state);
 
     public void CloseEditor()
     {

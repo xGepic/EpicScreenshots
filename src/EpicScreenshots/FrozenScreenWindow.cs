@@ -5,6 +5,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using EpicScreenshots.Core;
+using EpicScreenshots.Rendering;
 
 namespace EpicScreenshots;
 

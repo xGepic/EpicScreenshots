@@ -3,16 +3,60 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="EpicScreenshots" SizeToContent="WidthAndHeight"
         WindowStartupLocation="Manual" Left="0" Top="0">
+    <!-- Look comes later via /impeccable (ticket 12). -->
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="10,3" />
+            <Setter Property="Margin" Value="2" />
+        </Style>
+        <Style TargetType="RadioButton" BasedOn="{StaticResource {x:Type ToggleButton}}">
+            <Setter Property="Padding" Value="10,3" />
+            <Setter Property="Margin" Value="2" />
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="8,0,0,0" />
+        </Style>
+    </Window.Resources>
     <DockPanel>
-        <!-- Look comes later via /impeccable (ticket 12). -->
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="4">
-            <Button Content="_Copy" Click="Copy_Click" Padding="10,3" Margin="2" />
-            <Button Content="_Save" Click="Save_Click" Padding="10,3" Margin="2" />
-            <Button Content="Save _As…" Click="SaveAs_Click" Padding="10,3" Margin="2" />
-            <Button Content="_Retake" Click="Retake_Click" Padding="10,3" Margin="2" />
-        </StackPanel>
-        <Viewbox StretchDirection="DownOnly">
-            <Image x:Name="CaptureImage" />
+        <WrapPanel DockPanel.Dock="Top" Margin="4,4,4,0">
+            <Button Content="_Copy" Click="Copy_Click" />
+            <Button Content="_Save" Click="Save_Click" />
+            <Button Content="Save _As…" Click="SaveAs_Click" />
+            <Button Content="_Retake" Click="Retake_Click" />
+            <Separator Width="16" Visibility="Hidden" />
+            <RadioButton x:Name="HighlightTool" Content="Highlight Box" Click="Tool_Click" />
+            <RadioButton x:Name="ArrowTool" Content="Arrow" Click="Tool_Click" />
+            <RadioButton x:Name="TextTool" Content="Text Box" Click="Tool_Click" />
+            <RadioButton x:Name="BlurTool" Content="Blur Box" Click="Tool_Click" />
+        </WrapPanel>
+        <WrapPanel x:Name="StyleBar" DockPanel.Dock="Top" Margin="4,0,4,4" MinHeight="30">
+            <StackPanel x:Name="ColorControls" Orientation="Horizontal">
+                <ItemsControl x:Name="Presets">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <Button Content="Custom…" Click="CustomColor_Click" />
+            </StackPanel>
+            <StackPanel x:Name="ThicknessControls" Orientation="Horizontal" Margin="8,0,0,0">
+                <Label Content="Thickness" Target="{Binding ElementName=Thickness}" VerticalAlignment="Center" />
+                <ComboBox x:Name="Thickness" VerticalAlignment="Center" SelectionChanged="Style_Changed" />
+            </StackPanel>
+            <StackPanel x:Name="FontSizeControls" Orientation="Horizontal" Margin="8,0,0,0">
+                <Label Content="Font size" Target="{Binding ElementName=FontSizes}" VerticalAlignment="Center" />
+                <ComboBox x:Name="FontSizes" VerticalAlignment="Center" SelectionChanged="Style_Changed" />
+            </StackPanel>
+            <CheckBox x:Name="Fill" Content="Fill" Click="Style_Changed" />
+            <CheckBox x:Name="Rounded" Content="Rounded corners" Click="Style_Changed" />
+        </WrapPanel>
+        <Viewbox x:Name="Zoom" StretchDirection="DownOnly">
+            <!-- Sized in Capture pixels, so pointer positions are Capture pixels. -->
+            <Grid x:Name="Surface" Background="Transparent" Cursor="Cross"
+                  MouseLeftButtonDown="Surface_MouseDown" MouseMove="Surface_MouseMove" MouseLeftButtonUp="Surface_MouseUp">
+                <Image x:Name="Picture" />
+                <Canvas x:Name="SelectionLayer" />
+            </Grid>
         </Viewbox>
     </DockPanel>
 </Window>

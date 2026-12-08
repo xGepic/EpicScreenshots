@@ -9,12 +9,12 @@ Built from [spec.md](spec.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.md).
 | 03 | Save, Save As, Discard                          | 02             | [x]  |
 | 04 | Region selection details and mixed DPI          | 01             | [x]  |
 | 05 | Retake                                          | 01             | [x]  |
-| 06 | Annotation model with Highlight Box             | 01             | [ ]  |
-| 07 | Restyling, color presets, Tool Settings         | 02, 06         | [ ]  |
-| 08 | Arrow                                           | 07             | [ ]  |
-| 09 | Text Box                                        | 07             | [ ]  |
-| 10 | Blur Box                                        | 06             | [ ]  |
-| 11 | Settings window and full tray menu              | 02             | [ ]  |
+| 06 | Annotation model with Highlight Box             | 01             | [x]  |
+| 07 | Restyling, color presets, Tool Settings         | 02, 06         | [x]  |
+| 08 | Arrow                                           | 07             | [x]  |
+| 09 | Text Box                                        | 07             | [x]  |
+| 10 | Blur Box                                        | 06             | [x]  |
+| 11 | Settings window and full tray menu              | 02             | [x]  |
 | 12 | Visual design pass (impeccable)                 | 08, 09, 10, 11 | [ ]  |
 
 ---

@@ -1,6 +1,6 @@
 ﻿using System.Windows;
-using System.Windows.Interop;
 using EpicScreenshots.Core;
+using EpicScreenshots.Rendering;
 using WinForms = System.Windows.Forms;
 
 namespace EpicScreenshots;
@@ -9,7 +9,8 @@ public partial class App : Application
 {
     Mutex? singleInstance;
     WinForms.NotifyIcon? tray;
-    HwndSource? hotkeyWindow;
+    CaptureHotkey? hotkey;
+    SettingsWindow? settingsWindow;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -24,40 +25,46 @@ public partial class App : Application
             args.Handled = true;
         };
 
-        var view = new ShellView();
+        var renderer = new WpfRenderer();
+        var view = new ShellView(renderer);
         var settings = new JsonSettingsStore(JsonSettingsStore.DefaultPath);
         var session = new CaptureSession(new GdiScreenGrabber(), new WpfClipboard(), new PngFileStore(),
-            settings, new DialogPickers(), view, TimeProvider.System);
+            settings, new DialogPickers(), view, TimeProvider.System, renderer);
         view.Session = session;
         if (!session.Start()) { Shutdown(); return; }
 
+        hotkey = new CaptureHotkey(session.HotkeyPressed);
+        settingsWindow = new SettingsWindow(settings, hotkey);
+        var menu = new WinForms.ContextMenuStrip();
+        menu.Items.Add("Capture", null, (_, _) => session.HotkeyPressed());
+        menu.Items.Add("Open Screenshot Folder", null, (_, _) => OpenFolder(settings.Load().ScreenshotFolder));
+        menu.Items.Add("Settings", null, (_, _) => { settingsWindow.Show(); settingsWindow.Activate(); });
+        menu.Items.Add("Exit", null, (_, _) => { settingsWindow.AllowClose = true; Shutdown(); });
         tray = new WinForms.NotifyIcon
         {
-            Icon = System.Drawing.SystemIcons.Application,
-            Text = "EpicScreenshots",
-            Visible = true,
-            ContextMenuStrip = new WinForms.ContextMenuStrip { Items = { { "Exit", null, (_, _) => Shutdown() } } },
+            Icon = System.Drawing.SystemIcons.Application, Text = "EpicScreenshots", Visible = true, ContextMenuStrip = menu,
         };
 
-        // Message-only window that receives WM_HOTKEY.
-        hotkeyWindow = new HwndSource(new HwndSourceParameters("EpicScreenshotsHotkey") { ParentWindow = -3 });
-        hotkeyWindow.AddHook((IntPtr hwnd, int msg, IntPtr w, IntPtr l, ref bool handled) =>
-        {
-            if (msg == Native.WM_HOTKEY) { session.HotkeyPressed(); handled = true; }
-            return IntPtr.Zero;
-        });
-        var hotkey = settings.Load().CaptureHotkey;
-        if (!Native.RegisterHotKey(hotkeyWindow.Handle, 1, hotkey.Modifiers | Native.MOD_NOREPEAT, hotkey.VirtualKey))
+        var wanted = settings.Load().CaptureHotkey;
+        if (!hotkey.Register(wanted))
             MessageBox.Show(
-                "The Capture Hotkey could not be registered. If it is Print Screen, turn off " +
-                "Settings → Accessibility → Keyboard → \"Use the Print screen key to open screen capture\" and restart EpicScreenshots.",
+                $"{CaptureHotkey.Describe(wanted)} could not be registered as the Capture Hotkey. {CaptureHotkey.PrintScreenWarning} " +
+                "Until then, use Capture in the tray menu.",
                 "EpicScreenshots", MessageBoxButton.OK, MessageBoxImage.Warning);
+    }
+
+    static void OpenFolder(string? folder)
+    {
+        if (System.IO.Directory.Exists(folder))
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(folder) { UseShellExecute = true });
+        else
+            MessageBox.Show("The Screenshot Folder no longer exists. Choose a new one in Settings.", "EpicScreenshots");
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
         if (tray != null) tray.Visible = false; // otherwise a dead icon lingers until hovered
-        hotkeyWindow?.Dispose();
+        hotkey?.Dispose();
         base.OnExit(e);
     }
 }

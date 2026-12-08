@@ -88,6 +88,8 @@ class FakeView : ISessionView
     public void ShowEditor(RawBitmap capture) { EditorOpens++; EditorVisible = true; }
     public void HideEditor() => EditorVisible = false;
     public void CloseEditor() => EditorVisible = false;
+    public EditorState? State { get; private set; }
+    public void UpdateEditor(EditorState state) => State = state;
 }
 
 class FakeClock(DateTimeOffset now) : TimeProvider

@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\EpicScreenshots.Core\EpicScreenshots.Core.csproj" />
+    <ProjectReference Include="..\EpicScreenshots.Rendering\EpicScreenshots.Rendering.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

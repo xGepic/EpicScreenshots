@@ -32,7 +32,8 @@ public sealed record Settings
     public string? ScreenshotFolder { get; init; }
     public Hotkey CaptureHotkey { get; init; } = new();
     public bool DeleteAfterCopy { get; init; }
-    // Tool Settings (ticket 07) get their own property here; the JSON store ignores unknown fields.
+    /// Tool Settings: the last style chosen per Annotation kind. Missing kinds use ToolStyle's defaults.
+    public IReadOnlyDictionary<AnnotationKind, ToolStyle>? ToolSettings { get; init; }
 }
 
 public static class Region

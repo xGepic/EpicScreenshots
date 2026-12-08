@@ -32,6 +32,14 @@ public interface IPickers
     string? PickSaveFile(string suggestedName);
 }
 
+/// Flattens a Capture and its Annotations at the Capture's pixel resolution.
+public interface IRenderer
+{
+    RawBitmap Flatten(RawBitmap capture, IReadOnlyList<Annotation> annotations);
+    /// Size of a Text Box with this text, in Capture pixels.
+    (double Width, double Height) MeasureText(string text, ToolStyle style);
+}
+
 /// What the Shell shows. Calls are idempotent on the Shell side.
 public interface ISessionView
 {
@@ -42,4 +50,9 @@ public interface ISessionView
     /// Must take the Editor off screen before returning, so the next grab doesn't contain it.
     void HideEditor();
     void CloseEditor();
+    /// The Annotations and tool state changed; called after every Editor change.
+    void UpdateEditor(EditorState state);
 }
+
+public sealed record EditorState(
+    IReadOnlyList<Annotation> Annotations, Annotation? Selected, AnnotationKind Tool, ToolStyle Style, Annotation? EditingText);

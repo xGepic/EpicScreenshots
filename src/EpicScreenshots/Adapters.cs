@@ -4,19 +4,10 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using EpicScreenshots.Core;
+using EpicScreenshots.Rendering;
 
 namespace EpicScreenshots;
 
-static class Bitmaps
-{
-    public static BitmapSource ToBitmapSource(this RawBitmap bmp, double dpiScale = 1.0)
-    {
-        var source = BitmapSource.Create(bmp.Width, bmp.Height, 96 * dpiScale, 96 * dpiScale,
-            PixelFormats.Bgra32, null, bmp.Bgra, bmp.Width * 4);
-        source.Freeze();
-        return source;
-    }
-}
 
 sealed class GdiScreenGrabber : IScreenGrabber
 {

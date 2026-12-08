@@ -9,10 +9,14 @@ public sealed class CaptureSession(
     ISettingsStore settings,
     IPickers pickers,
     ISessionView view,
-    TimeProvider clock)
+    TimeProvider clock,
+    IRenderer renderer)
 {
     IReadOnlyList<MonitorShot>? frozen;
     RawBitmap? capture;
+    AnnotationModel annotations = new();
+    AnnotationKind tool = AnnotationKind.HighlightBox;
+    (Annotation Box, int? Index)? textEdit; // a Text Box being typed into; Index is null for a new one
     bool prompting; // a modal picker is open; the hotkey still arrives on the UI thread
 
     /// False when the user cancelled choosing a Screenshot Folder: the app must exit.
@@ -59,9 +63,12 @@ public sealed class CaptureSession(
         var region = Region.FromDrag(monitor, start, end);
         if (region.IsEmpty) return;
         capture = monitor.Pixels.Crop(region);
+        annotations = new();
+        textEdit = null;
         frozen = null;
         view.CloseFrozenScreens();
         view.ShowEditor(capture);
+        Changed();
     }
 
     /// Esc on a Frozen Screen.
@@ -70,23 +77,131 @@ public sealed class CaptureSession(
         if (frozen == null) return;
         frozen = null;
         view.CloseFrozenScreens();
-        if (capture != null) view.ShowEditor(capture); // Retake cancelled: old Capture back
+        if (capture == null) return;
+        view.ShowEditor(capture); // Retake cancelled: old Capture back
+        Changed();
     }
 
     bool Editing => capture != null && frozen == null;
 
+    /// The tool new Annotations are drawn with; follows the kind of a selected Annotation.
+    public AnnotationKind Tool => tool;
+
+    /// The selected Annotation's style, or else the current tool's Tool Settings.
+    public ToolStyle Style => annotations.SelectedAnnotation?.Style ?? StyleFor(tool);
+
+    ToolStyle StyleFor(AnnotationKind kind) => settings.Load().ToolSettings?.GetValueOrDefault(kind) ?? new ToolStyle();
+
+    /// How close (in Capture pixels) a press must be to an outline or handle to hit it.
+    public double HitTolerance { set => annotations.Tolerance = value; }
+
+    /// Tells the Editor what to show. The Text Box being typed into is left out of Annotations:
+    /// the Editor shows it as a text field instead.
+    void Changed() => view.UpdateEditor(new EditorState(
+        annotations.Items.Where((_, i) => textEdit?.Index != i).ToList(),
+        textEdit == null ? annotations.SelectedAnnotation : null, tool, Style, textEdit?.Box));
+
+    bool Annotating => Editing && textEdit == null;
+
+    public void SelectTool(AnnotationKind kind)
+    {
+        if (!Annotating) return;
+        tool = kind;
+        annotations.Deselect();
+        Changed();
+    }
+
+    /// Sets the current tool's Tool Settings and restyles the selected Annotation, if any.
+    public void SetStyle(ToolStyle style)
+    {
+        if (!Annotating) return;
+        var all = new Dictionary<AnnotationKind, ToolStyle>(settings.Load().ToolSettings ?? new Dictionary<AnnotationKind, ToolStyle>())
+        {
+            [tool] = style,
+        };
+        settings.Save(settings.Load() with { ToolSettings = all });
+        if (annotations.Selected is { } i) annotations.Set(i, Fit(annotations.Items[i] with { Style = style }));
+        Changed();
+    }
+
+    /// A Text Box's bounds follow its text and font size.
+    Annotation Fit(Annotation a)
+    {
+        if (a.Kind != AnnotationKind.TextBox) return a;
+        var (w, h) = renderer.MeasureText(a.Text, a.Style);
+        return a with { End = a.Start.Offset(w, h) };
+    }
+
+    public void PointerDown(CapturePoint p)
+    {
+        if (!Annotating) return;
+        if (tool == AnnotationKind.TextBox && annotations.HitTest(p) == null)
+        {
+            annotations.Deselect();
+            textEdit = (new Annotation(AnnotationKind.TextBox, p, p, StyleFor(tool)), null);
+        }
+        else
+        {
+            annotations.PointerDown(p, tool, StyleFor(tool));
+            if (annotations.SelectedAnnotation is { } a) tool = a.Kind;
+        }
+        Changed();
+    }
+
+    public void PointerMove(CapturePoint p) => Annotate(() => annotations.PointerMove(p));
+    public void PointerUp(CapturePoint p) => Annotate(() => annotations.PointerUp(p));
+    public void Delete() => Annotate(annotations.Delete);
+    public void Undo() => Annotate(annotations.Undo);
+    public void Redo() => Annotate(annotations.Redo);
+
+    void Annotate(Action change)
+    {
+        if (!Annotating) return;
+        change();
+        Changed();
+    }
+
+    /// Double-click: start editing the Text Box at p, if there is one.
+    public void EditText(CapturePoint p)
+    {
+        if (!Annotating) return;
+        if (annotations.HitTest(p) is { } i && annotations.Items[i].Kind == AnnotationKind.TextBox)
+        {
+            textEdit = (annotations.Items[i], i);
+            Changed();
+        }
+    }
+
+    /// Ends typing into a Text Box. Empty text drops a new Text Box and deletes an existing one.
+    public void CommitText(string text)
+    {
+        if (textEdit is not { } edit) return;
+        var (box, index) = edit;
+        textEdit = null;
+        if (index is not { } i)
+        {
+            if (text.Length > 0) annotations.Add(Fit(box with { Text = text }));
+        }
+        else if (text.Length == 0) annotations.Remove(i);
+        else annotations.Set(i, Fit(box with { Text = text }));
+        Changed();
+    }
+
+    RawBitmap Output() => renderer.Flatten(capture!, annotations.Items);
+
     public void Copy()
     {
         if (!Editing) return;
-        clipboard.SetImage(capture!);
+        var output = Output();
+        clipboard.SetImage(output);
         // The clipboard already holds the Capture, so a cancelled folder prompt loses nothing.
-        if (!settings.Load().DeleteAfterCopy) WriteToScreenshotFolder();
+        if (!settings.Load().DeleteAfterCopy) WriteToScreenshotFolder(output);
         Finish();
     }
 
     public void Save()
     {
-        if (Editing && WriteToScreenshotFolder()) Finish();
+        if (Editing && WriteToScreenshotFolder(Output())) Finish();
     }
 
     public void SaveAs()
@@ -94,7 +209,7 @@ public sealed class CaptureSession(
         if (!Editing) return;
         var path = Prompt(() => pickers.PickSaveFile(FileName() + ".png"));
         if (path == null) return;
-        files.WritePng(path, capture!);
+        files.WritePng(path, Output());
         Finish();
     }
 
@@ -113,7 +228,7 @@ public sealed class CaptureSession(
     string FileName() => clock.GetLocalNow().ToString("yyyy-MM-dd_HH-mm-ss");
 
     /// False when the folder is gone and the user cancelled choosing a new one.
-    bool WriteToScreenshotFolder()
+    bool WriteToScreenshotFolder(RawBitmap output)
     {
         var folder = settings.Load().ScreenshotFolder;
         if (folder == null || !files.DirectoryExists(folder))
@@ -125,7 +240,7 @@ public sealed class CaptureSession(
         var path = Path.Combine(folder, name + ".png");
         for (var n = 2; files.FileExists(path); n++)
             path = Path.Combine(folder, $"{name} ({n}).png");
-        files.WritePng(path, capture!);
+        files.WritePng(path, output);
         return true;
     }
 }

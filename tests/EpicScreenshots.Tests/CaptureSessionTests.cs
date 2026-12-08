@@ -1,4 +1,5 @@
 using EpicScreenshots.Core;
+using EpicScreenshots.Rendering;
 
 namespace EpicScreenshots.Tests;
 
@@ -20,7 +21,7 @@ public class CaptureSessionTests
     {
         files.Folders.Add(@"C:\Shots");
         settings.Stored = new Settings { ScreenshotFolder = @"C:\Shots" };
-        session = new CaptureSession(grabber, clipboard, files, settings, pickers, view, clock);
+        session = new CaptureSession(grabber, clipboard, files, settings, pickers, view, clock, new WpfRenderer());
     }
 
     static void AssertCropOf(RawBitmap image, int monitor, int left, int top, int width, int height)
