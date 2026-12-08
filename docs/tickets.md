@@ -15,7 +15,7 @@ Built from [spec.md](spec.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.md).
 | 09 | Text Box                                        | 07             | [x]  |
 | 10 | Blur Box                                        | 06             | [x]  |
 | 11 | Settings window and full tray menu              | 02             | [x]  |
-| 12 | Visual design pass (impeccable)                 | 08, 09, 10, 11 | [ ]  |
+| 12 | Visual design pass (impeccable)                 | 08, 09, 10, 11 | [x]  |
 
 ---
 

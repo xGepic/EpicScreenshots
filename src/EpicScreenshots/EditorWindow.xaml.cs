@@ -35,13 +35,22 @@ public partial class EditorWindow : Window
         InitializeComponent();
         Presets.ItemsSource = PresetColors.Select(p =>
         {
-            var b = new Button { Width = 24, Height = 24, Padding = new Thickness(0), Background = new SolidColorBrush(WpfRenderer.ColorOf(p.Color)), ToolTip = p.Name };
+            var b = new RadioButton
+            {
+                Style = (Style)FindResource("Swatch"), GroupName = "Color", Tag = p.Color,
+                Background = new SolidColorBrush(WpfRenderer.ColorOf(p.Color)), ToolTip = p.Name,
+            };
             AutomationProperties.SetName(b, p.Name);
             b.Click += (_, _) => SetStyle(s => s with { Color = p.Color });
             return b;
         }).ToList();
-        Thickness.ItemsSource = new double[] { 2, 4, 6, 8, 12 };
-        FontSizes.ItemsSource = new double[] { 14, 18, 24, 32, 48 };
+        // Thickness picks show the line they draw; font sizes show the figure.
+        Thicknesses.ItemsSource = new double[] { 2, 4, 6, 8, 12 }.Select(t => Segment("Thickness", t,
+            LineSample(t), $"Thickness {t} px",
+            s => s with { Thickness = t })).ToList();
+        FontSizes.ItemsSource = new double[] { 14, 18, 24, 32, 48 }.Select(f => Segment("FontSize", f,
+            new TextBlock { Text = f.ToString(), FontFamily = (FontFamily)FindResource("FigureFont"), FontSize = 12 }, $"Font size {f}",
+            s => s with { FontSize = f })).ToList();
 
         var work = WinForms.Screen.PrimaryScreen!.WorkingArea;
         SourceInitialized += (_, _) =>
@@ -52,13 +61,31 @@ public partial class EditorWindow : Window
         };
         // Recenter only while sizing to the Capture, not when the user resizes.
         SizeChanged += (_, _) => { if (SizeToContent != SizeToContent.Manual) CenterOnPrimary(); };
-        Zoom.SizeChanged += (_, _) => DrawOverlay(); // handles keep their screen size
+        Zoom.SizeChanged += (_, _) => { DrawOverlay(); UpdateStatus(); }; // handles keep their screen size; zoom % changes
         KeyDown += OnKeyDown;
         // Create the window now, at 0,0 on the primary display, so the DPI used for sizing is the primary's.
         var hwnd = new WindowInteropHelper(this).EnsureHandle();
         // No fade-out on Hide: a fading Editor would end up in the Retake's Frozen Screen.
         int disabled = 1;
         Native.DwmSetWindowAttribute(hwnd, Native.DWMWA_TRANSITIONS_FORCEDISABLED, ref disabled, sizeof(int));
+        Native.UseDarkTitleBar(hwnd);
+    }
+
+    /// A short line as thick as the choice (halved to fit), colored like the segment's text.
+    static Rectangle LineSample(double thickness)
+    {
+        var r = new Rectangle { Width = 18, Height = Math.Max(1, thickness / 2), RadiusX = 0.5, RadiusY = 0.5 };
+        r.SetBinding(Shape.FillProperty, new System.Windows.Data.Binding("Foreground")
+            { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.FindAncestor, typeof(RadioButton), 1) });
+        return r;
+    }
+
+    RadioButton Segment(string group, double value, FrameworkElement face, string name, Func<ToolStyle, ToolStyle> change)
+    {
+        var b = new RadioButton { Style = (Style)FindResource("Segment"), GroupName = group, Tag = value, Content = face, ToolTip = name, Padding = new Thickness(8, 0, 8, 0) };
+        AutomationProperties.SetName(b, name);
+        b.Click += (_, _) => SetStyle(change);
+        return b;
     }
 
     /// Shown at 100% (one Capture pixel per screen pixel); the Viewbox only ever scales down.
@@ -71,6 +98,8 @@ public partial class EditorWindow : Window
         Zoom.MaxWidth = capture.Width / k;
         Zoom.MaxHeight = capture.Height / k;
         SizeToContent = SizeToContent.WidthAndHeight; // a user resize turned it off; a new Capture sizes afresh
+        // Then hold that size, so switching tools (which shows other style groups) doesn't resize the window.
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ContextIdle, () => SizeToContent = SizeToContent.Manual);
     }
 
     public void Update(EditorState s)
@@ -79,7 +108,31 @@ public partial class EditorWindow : Window
         Picture.Source = new DrawingImage(renderer.Build(capture!, s.Annotations));
         DrawOverlay();
         SyncControls(s);
+        UpdateStatus();
     }
+
+    /// The status line: size, zoom, count and what the next drag does, figures in the number color.
+    void UpdateStatus()
+    {
+        if (capture == null || state == null) return;
+        var zoom = Math.Round(Scale * VisualTreeHelper.GetDpi(this).DpiScaleX * 100);
+        var count = state.Annotations.Count + (state.EditingText != null ? 1 : 0);
+        var focus = state.EditingText != null ? "typing in Text Box"
+            : state.Selected is { } a ? $"{Describe(a.Kind)} selected" : Describe(state.Tool);
+        Status.Inlines.Clear();
+        void Piece(string text, string? brush = null) =>
+            Status.Inlines.Add(brush == null ? new System.Windows.Documents.Run(text) : new System.Windows.Documents.Run(text) { Foreground = (Brush)FindResource(brush) });
+        Piece($"{capture.Width} × {capture.Height}", "NumberBrush"); Piece(" px · ");
+        Piece($"{Math.Min(zoom, 100)}%", "NumberBrush"); Piece(" · ");
+        Piece(count.ToString(), "NumberBrush"); Piece(count == 1 ? " annotation · " : " annotations · ");
+        Piece(focus, "AccentBrush");
+    }
+
+    static string Describe(AnnotationKind k) => k switch
+    {
+        AnnotationKind.HighlightBox => "Highlight Box", AnnotationKind.Arrow => "Arrow",
+        AnnotationKind.TextBox => "Text Box", AnnotationKind.BlurBox => "Blur Box", _ => k.ToString(),
+    };
 
     /// DIPs per Capture pixel at the current zoom.
     double Scale => capture != null && Zoom.ActualWidth > 0 ? Zoom.ActualWidth / capture.Width : 1;
@@ -103,16 +156,19 @@ public partial class EditorWindow : Window
         if (a.Kind != AnnotationKind.Arrow)
             Add(new Rectangle
             {
-                Width = a.Right - a.Left, Height = a.Bottom - a.Top, Stroke = Brushes.DodgerBlue,
+                Width = a.Right - a.Left, Height = a.Bottom - a.Top, Stroke = SelectionBlue,
                 StrokeThickness = px, StrokeDashArray = [4, 3], IsHitTestVisible = false,
             }, a.Left, a.Top);
         foreach (var h in a.Handles)
             Add(new Rectangle
             {
-                Width = 9 * px, Height = 9 * px, Fill = Brushes.White, Stroke = Brushes.DodgerBlue,
+                Width = 9 * px, Height = 9 * px, Fill = Brushes.White, Stroke = SelectionBlue,
                 StrokeThickness = px, IsHitTestVisible = false,
             }, h.X - 4.5 * px, h.Y - 4.5 * px);
     }
+
+    // Darker than the UI accent: handles sit on the Capture, which is usually bright.
+    Brush SelectionBlue => (Brush)FindResource("PrimaryBrush");
 
     void Add(UIElement e, double left, double top)
     {
@@ -126,10 +182,11 @@ public partial class EditorWindow : Window
         var pad = WpfRenderer.Padding(t.Style);
         textField = new TextBox
         {
+            Style = new Style(typeof(TextBox)), // not the dark UI field: this one sits on the Capture
             Text = t.Text, FontFamily = WpfRenderer.TextFont, FontSize = t.Style.FontSize,
             Foreground = new SolidColorBrush(WpfRenderer.ColorOf(t.Style.Color)),
             Background = t.Style.Fill ? new SolidColorBrush(WpfRenderer.TextFill(t.Style.Color)) : Brushes.Transparent,
-            BorderBrush = Brushes.DodgerBlue, BorderThickness = new Thickness(1 / Scale),
+            BorderBrush = SelectionBlue, BorderThickness = new Thickness(1 / Scale),
             Padding = new Thickness(Math.Max(0, pad - 2)), AcceptsReturn = true, MinWidth = t.Style.FontSize,
         };
         AutomationProperties.SetName(textField, "Text Box text");
@@ -155,13 +212,15 @@ public partial class EditorWindow : Window
 
         Visibility Show(bool on) => on ? Visibility.Visible : Visibility.Collapsed;
         ColorControls.Visibility = Show(s.Tool != AnnotationKind.BlurBox);
+        NoSettings.Visibility = Show(s.Tool == AnnotationKind.BlurBox);
         ThicknessControls.Visibility = Show(s.Tool is AnnotationKind.HighlightBox or AnnotationKind.Arrow);
         FontSizeControls.Visibility = Show(s.Tool == AnnotationKind.TextBox);
         Fill.Visibility = Show(s.Tool is AnnotationKind.HighlightBox or AnnotationKind.TextBox);
         Rounded.Visibility = Show(s.Tool == AnnotationKind.HighlightBox);
 
-        Thickness.SelectedItem = s.Style.Thickness;
-        FontSizes.SelectedItem = s.Style.FontSize;
+        foreach (RadioButton b in Presets.Items) b.IsChecked = (uint)b.Tag == s.Style.Color;
+        foreach (RadioButton b in Thicknesses.Items) b.IsChecked = (double)b.Tag == s.Style.Thickness;
+        foreach (RadioButton b in FontSizes.Items) b.IsChecked = (double)b.Tag == s.Style.FontSize;
         Fill.IsChecked = s.Style.Fill;
         Rounded.IsChecked = s.Style.Rounded;
         syncing = false;
@@ -172,10 +231,8 @@ public partial class EditorWindow : Window
         if (!syncing && state != null) session.SetStyle(change(state.Style));
     }
 
-    void Style_Changed(object sender, RoutedEventArgs e) => SetStyle(s => s with
+    void Toggle_Click(object sender, RoutedEventArgs e) => SetStyle(s => s with
     {
-        Thickness = Thickness.SelectedItem as double? ?? s.Thickness,
-        FontSize = FontSizes.SelectedItem as double? ?? s.FontSize,
         Fill = Fill.IsChecked == true,
         Rounded = Rounded.IsChecked == true,
     });

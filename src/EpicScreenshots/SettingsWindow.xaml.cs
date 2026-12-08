@@ -17,6 +17,7 @@ public partial class SettingsWindow : Window
         this.settings = settings;
         this.hotkey = hotkey;
         InitializeComponent();
+        SourceInitialized += (_, _) => Native.UseDarkTitleBar(new System.Windows.Interop.WindowInteropHelper(this).Handle);
         IsVisibleChanged += (_, _) => { if (IsVisible) Load(); };
     }
 

@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T00:00:00Z",
+  "title": "Design System: EpicScreenshots",
+  "extensions": {
+    "colorMeta": {
+      "graphite-ground": { "role": "neutral", "displayName": "Graphite Ground", "canonical": "#0D1117", "tonalRamp": ["#0A0D12", "#0D1117", "#151A22", "#1B212B", "#262C36", "#3A4250", "#8B949E", "#E6EDF3"] },
+      "capture-well": { "role": "neutral", "displayName": "Capture Well", "canonical": "#0A0D12", "tonalRamp": ["#0A0D12", "#0D1117", "#151A22", "#1B212B", "#262C36", "#3A4250", "#8B949E", "#E6EDF3"] },
+      "panel": { "role": "neutral", "displayName": "Panel", "canonical": "#151A22", "tonalRamp": ["#0A0D12", "#0D1117", "#151A22", "#1B212B", "#262C36", "#3A4250", "#8B949E", "#E6EDF3"] },
+      "elevated": { "role": "neutral", "displayName": "Elevated", "canonical": "#1B212B", "tonalRamp": ["#0A0D12", "#0D1117", "#151A22", "#1B212B", "#262C36", "#3A4250", "#8B949E", "#E6EDF3"] },
+      "pressed": { "role": "neutral", "displayName": "Pressed", "canonical": "#232A35", "tonalRamp": ["#0A0D12", "#0D1117", "#151A22", "#232A35", "#262C36", "#3A4250", "#8B949E", "#E6EDF3"] },
+      "seam": { "role": "neutral", "displayName": "Seam", "canonical": "#262C36", "tonalRamp": ["#0A0D12", "#0D1117", "#151A22", "#1B212B", "#262C36", "#3A4250", "#8B949E", "#E6EDF3"] },
+      "hover-edge": { "role": "neutral", "displayName": "Hover Edge", "canonical": "#3A4250", "tonalRamp": ["#0A0D12", "#0D1117", "#151A22", "#1B212B", "#262C36", "#3A4250", "#8B949E", "#E6EDF3"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#E6EDF3", "tonalRamp": ["#0A0D12", "#0D1117", "#151A22", "#1B212B", "#262C36", "#3A4250", "#8B949E", "#E6EDF3"] },
+      "muted-ink": { "role": "neutral", "displayName": "Muted Ink", "canonical": "#8B949E", "tonalRamp": ["#0A0D12", "#0D1117", "#151A22", "#1B212B", "#262C36", "#3A4250", "#8B949E", "#E6EDF3"] },
+      "signal-blue": { "role": "primary", "displayName": "Signal Blue", "canonical": "#79C0FF", "tonalRamp": ["#0C1A2E", "#16263A", "#1C3A5E", "#1A5FCC", "#1F6FEB", "#388BFD", "#79C0FF", "#CAE5FF"] },
+      "signal-tint": { "role": "primary", "displayName": "Signal Tint", "canonical": "#16263A", "tonalRamp": ["#0C1A2E", "#16263A", "#1C3A5E", "#1A5FCC", "#1F6FEB", "#388BFD", "#79C0FF", "#CAE5FF"] },
+      "tool-active": { "role": "primary", "displayName": "Tool Active Fill", "canonical": "#1C3A5E", "tonalRamp": ["#0C1A2E", "#16263A", "#1C3A5E", "#1A5FCC", "#1F6FEB", "#388BFD", "#79C0FF", "#CAE5FF"] },
+      "action-blue": { "role": "primary", "displayName": "Action Blue", "canonical": "#1F6FEB", "tonalRamp": ["#0C1A2E", "#16263A", "#1C3A5E", "#1A5FCC", "#1F6FEB", "#388BFD", "#79C0FF", "#CAE5FF"] },
+      "action-blue-hover": { "role": "primary", "displayName": "Action Blue Hover", "canonical": "#388BFD", "tonalRamp": ["#0C1A2E", "#16263A", "#1C3A5E", "#1A5FCC", "#1F6FEB", "#388BFD", "#79C0FF", "#CAE5FF"] },
+      "action-blue-pressed": { "role": "primary", "displayName": "Action Blue Pressed", "canonical": "#1A5FCC", "tonalRamp": ["#0C1A2E", "#16263A", "#1C3A5E", "#1A5FCC", "#1F6FEB", "#388BFD", "#79C0FF", "#CAE5FF"] },
+      "figure-purple": { "role": "secondary", "displayName": "Figure Purple", "canonical": "#C678DD", "tonalRamp": ["#2A1533", "#43215A", "#5F2F7D", "#7E3FA3", "#A05CC4", "#C678DD", "#DBA6EA", "#F1DDF7"] }
+    },
+    "typographyMeta": {
+      "body": { "displayName": "Body", "purpose": "Window default: control labels, buttons, fields, checkbox captions." },
+      "label": { "displayName": "Group Label", "purpose": "Uppercase muted name for a control group (COLOR, THICKNESS, Settings label column). WPF cannot track letter-spacing, so it is set without tracking." },
+      "helper": { "displayName": "Helper", "purpose": "Muted explanatory line under a Settings field; Blur Box note." },
+      "figure": { "displayName": "Figure", "purpose": "Mono for numbers the user reads: status line and font-size picker only." }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": [],
+    "platform": {
+      "framework": "WPF (.NET 10), Windows 11",
+      "titleBar": "DWMWA_USE_IMMERSIVE_DARK_MODE on, DWMWA_CAPTION_COLOR #151A22 (Native.UseDarkTitleBar)",
+      "focusRing": "1.5px signal-blue rectangle, 3px outset, 5px radius (FocusRing style)",
+      "selectionOverlay": "1px #1F6FEB frame, 9px white handles stroked #1F6FEB, constant screen size",
+      "knownLimits": [
+        "OS color, folder and save dialogs and the tray menu render light; they are OS-owned.",
+        "WPF has no letter-spacing, so uppercase group labels are untracked."
+      ]
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one filled action per window (Copy in the Editor). White on action blue.",
+      "html": "<button class=\"ds-btn-primary\">Copy</button>",
+      "css": ".ds-btn-primary { background: #1F6FEB; color: #FFFFFF; border: 1px solid #1F6FEB; border-radius: 4px; min-height: 30px; padding: 0 14px; font: 600 13px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; cursor: pointer; } .ds-btn-primary:hover { background: #388BFD; border-color: #388BFD; } .ds-btn-primary:active { background: #1A5FCC; } .ds-btn-primary:focus-visible { outline: 1.5px solid #79C0FF; outline-offset: 3px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary actions (Retake, Save As, Save): no box until hovered.",
+      "html": "<button class=\"ds-btn-ghost\">Save As…</button>",
+      "css": ".ds-btn-ghost { background: transparent; color: #8B949E; border: 1px solid transparent; border-radius: 4px; min-height: 30px; padding: 0 14px; font: 400 13px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; cursor: pointer; } .ds-btn-ghost:hover { background: #1B212B; border-color: #3A4250; color: #E6EDF3; } .ds-btn-ghost:active { background: #232A35; } .ds-btn-ghost:focus-visible { outline: 1.5px solid #79C0FF; outline-offset: 3px; }"
+    },
+    {
+      "name": "Outlined Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default button (Custom…, Change…): panel fill, seam border.",
+      "html": "<button class=\"ds-btn\">Change…</button>",
+      "css": ".ds-btn { background: #151A22; color: #E6EDF3; border: 1px solid #262C36; border-radius: 4px; min-height: 30px; padding: 0 14px; font: 400 13px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; cursor: pointer; } .ds-btn:hover { background: #1B212B; border-color: #3A4250; } .ds-btn:active { background: #232A35; } .ds-btn:focus-visible { outline: 1.5px solid #79C0FF; outline-offset: 3px; }"
+    },
+    {
+      "name": "Tool Picker",
+      "kind": "nav",
+      "refersTo": "tool-segment",
+      "description": "Labeled tool segments with stroked mark icons; the tallest, strongest control in the chrome.",
+      "html": "<div class=\"ds-seg-group\"><button class=\"ds-tool is-on\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 3.5H13.5V12.5H2.5Z\"/></svg>Highlight Box</button><button class=\"ds-tool\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 13L13 3M7 3H13V9\"/></svg>Arrow</button><button class=\"ds-tool\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3.5H13M8 3.5V13M6 13H10\"/></svg>Text Box</button></div>",
+      "css": ".ds-seg-group { display: inline-flex; background: #0D1117; border: 1px solid #262C36; border-radius: 6px; padding: 2px; } .ds-tool { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 12px; background: transparent; color: #E6EDF3; border: 1px solid transparent; border-radius: 4px; font: 400 13px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; cursor: pointer; } .ds-tool:hover { background: #1B212B; } .ds-tool.is-on { background: #1C3A5E; color: #79C0FF; border-color: #79C0FF; } .ds-tool:focus-visible { outline: 1.5px solid #79C0FF; outline-offset: 3px; }"
+    },
+    {
+      "name": "Style Segments",
+      "kind": "chip",
+      "refersTo": "segment",
+      "description": "Thickness and font-size pickers; faces show what they make, font sizes in mono.",
+      "html": "<div class=\"ds-seg-group\"><button class=\"ds-seg\">14</button><button class=\"ds-seg is-on\">18</button><button class=\"ds-seg\">24</button><button class=\"ds-seg\">32</button><button class=\"ds-seg\">48</button></div>",
+      "css": ".ds-seg-group { display: inline-flex; background: #0D1117; border: 1px solid #262C36; border-radius: 6px; padding: 2px; } .ds-seg { min-height: 28px; min-width: 32px; padding: 0 8px; background: transparent; color: #8B949E; border: 1px solid transparent; border-radius: 4px; font: 400 12px 'Cascadia Mono', Consolas, monospace; cursor: pointer; } .ds-seg:hover { background: #1B212B; color: #E6EDF3; } .ds-seg.is-on { background: #16263A; color: #79C0FF; border-color: #79C0FF; } .ds-seg:focus-visible { outline: 1.5px solid #79C0FF; outline-offset: 3px; }"
+    },
+    {
+      "name": "Color Swatch",
+      "kind": "chip",
+      "refersTo": "swatch",
+      "description": "Preset color chip; the chosen one gets a signal-blue ring.",
+      "html": "<span class=\"ds-label\">COLOR</span><button class=\"ds-swatch is-on\" style=\"--c:#FF3B30\"></button><button class=\"ds-swatch\" style=\"--c:#FFCC00\"></button>",
+      "css": ".ds-label { font: 600 11px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; color: #8B949E; margin-right: 10px; } .ds-swatch { width: 26px; height: 26px; padding: 2px; margin-right: 2px; border: 2px solid transparent; border-radius: 6px; background: transparent; cursor: pointer; vertical-align: middle; } .ds-swatch::before { content: ''; display: block; width: 100%; height: 100%; background: var(--c); border: 1px solid rgba(255,255,255,0.25); border-radius: 3px; box-sizing: border-box; } .ds-swatch:hover { border-color: #3A4250; } .ds-swatch.is-on { border-color: #79C0FF; } .ds-swatch:focus-visible { outline: 1.5px solid #79C0FF; outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "text-field",
+      "description": "Graphite field with seam border; focus turns the border signal blue. Read-only Settings fields have no context menu; the on-Capture Text Box field keeps the stock look.",
+      "html": "<input class=\"ds-input\" value=\"C:\\Users\\me\\Pictures\\Screenshots\" />",
+      "css": ".ds-input { width: 320px; background: #0D1117; color: #E6EDF3; caret-color: #E6EDF3; border: 1px solid #262C36; border-radius: 4px; padding: 5px 8px; font: 400 13px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; outline: none; } .ds-input:focus-visible, .ds-input:focus { border-color: #79C0FF; } .ds-input::selection { background: #1F6FEB; color: #FFFFFF; }"
+    },
+    {
+      "name": "Switch",
+      "kind": "input",
+      "description": "On/off pill with label to the right; on fills action blue.",
+      "html": "<label class=\"ds-switch\"><input type=\"checkbox\" checked /><span class=\"ds-track\"></span>Fill</label>",
+      "css": ".ds-switch { display: inline-flex; align-items: center; gap: 8px; color: #E6EDF3; font: 400 13px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; cursor: pointer; } .ds-switch input { position: absolute; opacity: 0; } .ds-track { position: relative; width: 30px; height: 16px; border-radius: 8px; background: #262C36; border: 1px solid #3A4250; box-sizing: border-box; } .ds-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: #8B949E; } .ds-switch:hover .ds-track { border-color: #79C0FF; } .ds-switch input:checked + .ds-track { background: #1F6FEB; border-color: #1F6FEB; } .ds-switch input:checked + .ds-track::after { left: auto; right: 2px; background: #FFFFFF; } .ds-switch input:focus-visible + .ds-track { outline: 1.5px solid #79C0FF; outline-offset: 3px; }"
+    },
+    {
+      "name": "Status Line",
+      "kind": "custom",
+      "refersTo": "status-line",
+      "description": "Signature: the Capture's live mono readout, figures purple, current tool blue.",
+      "html": "<div class=\"ds-status\"><span class=\"n\">1040 × 600</span> px · <span class=\"n\">100%</span> · <span class=\"n\">2</span> annotations · <span class=\"k\">Highlight Box</span></div>",
+      "css": ".ds-status { height: 28px; display: flex; align-items: center; padding: 0 12px; background: #151A22; border-top: 1px solid #262C36; color: #8B949E; font: 400 12px 'Cascadia Mono', Consolas, monospace; white-space: pre; } .ds-status .n { color: #C678DD; } .ds-status .k { color: #79C0FF; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Dark-First Console",
+    "overview": "EpicScreenshots is a working surface, open for seconds at a time: mark the spot, Copy, paste. The console reading holds that job. A graphite ground, flat panels split by 1 px seams, one blue that means \"active\" and one blue that means \"do it\". Everything around the Capture is dimmer than the Capture, so the screenshot is the only bright thing on screen, and the tool picker is the first thing the eye lands on in the chrome.\n\nDensity is desktop-tool tight: 34 px tool segments, 30 px buttons, 28 px status line, 12 px panel insets. There are no shadows, no gradients, no translucency. Depth is tonal: well, ground, panel, elevated, pressed, each a small step lighter. The signature is the status line along the bottom, a monospaced live readout of the Capture whose figures are set in purple and whose current tool is set in blue, the way a code editor colors literals and keywords.\n\nDark only is a binding product commitment. There is no light theme and no theme switch; the title bar is forced dark through DWM immersive dark mode with its caption tinted to the panel color (#151A22), so the window chrome is continuous with the top panel. The floating, icon-only Fluent command bar that most Windows capture tools ship is the rejected reference: tools here are labeled segments with icons that draw the mark the tool makes.",
+    "keyCharacteristics": [
+      "Graphite tonal stack, seams instead of shadows.",
+      "One interactive accent (signal blue) for active state; one filled action (Copy) in action blue.",
+      "Tool picker outranks the actions: taller, full-strength, deeper active fill.",
+      "Mono only for figures.",
+      "Window chrome forced dark to match the panels."
+    ],
+    "rules": [
+      { "name": "The Two Blues Rule", "body": "Signal blue marks what is active; action blue fills what you commit. White text sits only on action blue (white on signal blue is about 1.9:1 and fails). Copy is action blue for that reason.", "section": "colors" },
+      { "name": "The Brightest Thing Rule", "body": "Nothing in the chrome is lighter or more saturated than it needs to be; the Capture, on the darkest well, owns the brightness.", "section": "colors" },
+      { "name": "The Data Color Rule", "body": "Purple appears only on figures in the status line. It is never a control color.", "section": "colors" },
+      { "name": "The Mono Is For Figures Rule", "body": "Cascadia Mono sets numbers the user reads: the status line and the font-size picker. It never sets labels, buttons, or prose.", "section": "typography" },
+      { "name": "The Seams Not Shadows Rule", "body": "Regions are separated by a 1 px seam line, never by a shadow or a gap of contrasting color.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep every surface dark: new windows use the DarkWindow style and call the dark-title-bar helper (immersive dark mode, caption #151A22).",
+      "Do separate regions with 1 px seam (#262C36) lines and tonal steps, never shadows.",
+      "Do keep exactly one filled action-blue button per window; secondary actions are ghost buttons.",
+      "Do put white text only on action blue (#1F6FEB); use signal blue (#79C0FF) for active state, rings, and focus.",
+      "Do make the tool picker the tallest, strongest control in the chrome (34 px, ink labels, #1C3A5E active fill).",
+      "Do name control groups with the 11 px semibold uppercase muted label.",
+      "Do set figures, and only figures, in Cascadia Mono.",
+      "Do fix row heights that change content (Row 2 ItemHeight 34) so tool switches never move the Capture."
+    ],
+    "donts": [
+      "Don't add a light theme or a theme switch; dark only is a product commitment.",
+      "Don't fill a button with signal blue under white text (about 1.9:1).",
+      "Don't use an icon-only floating command bar for tools; tools are labeled segments.",
+      "Don't use Cascadia Mono for labels, buttons, or prose.",
+      "Don't use figure purple on any control.",
+      "Don't ship a stock WPF context menu or popup that renders light; remove it or restyle it dark.",
+      "Don't round or shadow the Capture itself."
+    ]
+  }
+}

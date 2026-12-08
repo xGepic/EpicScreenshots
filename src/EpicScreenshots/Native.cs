@@ -50,4 +50,13 @@ static class Native
     [DllImport("dwmapi.dll")] public static extern int DwmFlush();
     [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
     public const int DWMWA_TRANSITIONS_FORCEDISABLED = 3;
+    const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20, DWMWA_CAPTION_COLOR = 35;
+
+    /// Dark title bar and caption matching the panel color (the app is dark only).
+    public static void UseDarkTitleBar(IntPtr hwnd)
+    {
+        int on = 1, caption = 0x00221A15; // COLORREF 0x00BBGGRR of #151A22
+        DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref on, sizeof(int));
+        DwmSetWindowAttribute(hwnd, DWMWA_CAPTION_COLOR, ref caption, sizeof(int)); // Windows 11 only
+    }
 }
