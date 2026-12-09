@@ -70,9 +70,11 @@ public sealed class WpfRenderer : IRenderer
         using (var dc = group.Open())
         {
             dc.DrawImage(capture.ToBitmapSource(), new Rect(0, 0, capture.Width, capture.Height));
+            var dim = Dim(capture, annotations);
+            if (dim != null) dc.DrawGeometry(DimBrush, null, dim);
             foreach (var a in annotations)
-                if (a.Kind == AnnotationKind.BlurBox) DrawBlurBox(dc, a, capture);
-                else Draw(dc, a);
+                if (a.Kind == AnnotationKind.BlurBox) DrawBlurBox(dc, a, capture, dim);
+                else if (a.Kind != AnnotationKind.Spotlight) Draw(dc, a);
         }
         group.ClipGeometry = new RectangleGeometry(new Rect(0, 0, capture.Width, capture.Height)); // bounds = the Capture
         group.Freeze();
@@ -92,11 +94,27 @@ public sealed class WpfRenderer : IRenderer
         }
     }
 
-    void DrawBlurBox(DrawingContext dc, Annotation a, RawBitmap capture)
+    static readonly Brush DimBrush = new SolidColorBrush(Color.FromArgb(0x8C, 0, 0, 0)); // 55% black
+
+    /// Spotlights: the Capture minus all of them, dimmed right above the Capture so other Annotations stay bright.
+    static Geometry? Dim(RawBitmap capture, IReadOnlyList<Annotation> annotations)
+    {
+        Geometry? lit = null;
+        foreach (var a in annotations.Where(a => a.Kind == AnnotationKind.Spotlight))
+        {
+            var r = new RectangleGeometry(new Rect(a.Left, a.Top, a.Right - a.Left, a.Bottom - a.Top));
+            lit = lit == null ? r : new CombinedGeometry(GeometryCombineMode.Union, lit, r);
+        }
+        return lit == null ? null
+            : new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(new Rect(0, 0, capture.Width, capture.Height)), lit);
+    }
+
+    void DrawBlurBox(DrawingContext dc, Annotation a, RawBitmap capture, Geometry? dim)
     {
         var source = blurred.GetValue(capture, c => Blur.Strong(c).ToBitmapSource());
         dc.PushClip(new RectangleGeometry(new Rect(a.Left, a.Top, a.Right - a.Left, a.Bottom - a.Top)));
         dc.DrawImage(source, new Rect(0, 0, capture.Width, capture.Height));
+        if (dim != null) dc.DrawGeometry(DimBrush, null, dim); // it replaces Capture pixels, so it takes the dim too
         dc.Pop();
     }
 

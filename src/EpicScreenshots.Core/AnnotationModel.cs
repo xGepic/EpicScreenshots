@@ -167,6 +167,7 @@ sealed class AnnotationModel
         {
             // An unfilled Highlight Box is hit on its outline only, so a new box can be drawn inside it.
             AnnotationKind.HighlightBox when !a.Style.Fill => Inside(-t) && !Inside(a.Style.Thickness + t),
+            AnnotationKind.Spotlight => Inside(-t) && !Inside(t), // its edge, so other Annotations can be drawn inside
             AnnotationKind.Arrow => DistanceToSegment(p, a.Start, a.End) <= a.Style.Thickness / 2 + t,
             _ => Inside(-t),
         };

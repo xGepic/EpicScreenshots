@@ -1,6 +1,6 @@
 namespace EpicScreenshots.Core;
 
-public enum AnnotationKind { HighlightBox, Arrow, TextBox, BlurBox, NumberBadge }
+public enum AnnotationKind { HighlightBox, Arrow, TextBox, BlurBox, NumberBadge, Spotlight }
 
 /// A point in the Capture's own pixels.
 public readonly record struct CapturePoint(double X, double Y)

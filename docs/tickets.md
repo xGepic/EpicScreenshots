@@ -25,7 +25,7 @@ Built from [spec.md](spec.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.md).
 | 19 | Finish note                                     | 03             | [x]  |
 | 20 | Keep 10                                         | 14             | [x]  |
 | 21 | Instant Copy                                    | 16, 19         | [x]  |
-| 22 | Spotlight                                       | 07             | [ ]  |
+| 22 | Spotlight                                       | 07             | [x]  |
 
 ---
 

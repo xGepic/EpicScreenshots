@@ -245,6 +245,9 @@ A 140 by 79 px frame on the well with a 1 px seam border, 4 px radius and 4 px i
 ### Number Badge
 An Annotation on the Capture, not chrome: a filled circle in the chosen preset color, diameter 1.5 × the size choice, the number bold Segoe UI centered in black or white (whichever contrasts). Its tool segment icon is a drawn circle with a "1" stroke. The style row shows COLOR and SIZE for it.
 
+### Spotlight
+An Annotation, not chrome: everything outside the union of all Spotlights takes a fixed 55% black, drawn directly above the Capture (and inside Blur Boxes), so other Annotations stay at full strength. No outline of its own; when selected it shows the usual dashed selection frame and corner handles. Tool icon: a small frame inside a larger one. No settings, so the style row shows the muted "no settings" line, as for the Blur Box.
+
 ### Finish Note
 After Copy, Save and Save As: an elevated-fill card with a 1 px seam and 6 px radius, a 2 px signal-blue check and the message in ink ("Copied 1040 × 600"), 12 px above the tray corner of the primary display. Lasts 1.5 s; never takes focus, ignores clicks, and is excluded from screen capture.
 

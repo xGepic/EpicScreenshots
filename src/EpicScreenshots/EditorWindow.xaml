@@ -52,6 +52,13 @@
                                 <TextBlock Text="Number" />
                             </StackPanel>
                         </RadioButton>
+                        <RadioButton x:Name="SpotlightTool" Style="{StaticResource ToolSegment}" AutomationProperties.Name="Spotlight" Click="Tool_Click" ToolTip="Spotlight: dims everything outside it">
+                            <StackPanel Orientation="Horizontal">
+                                <!-- A lit frame inside a dimmed one. -->
+                                <Path Style="{StaticResource ToolIcon}" Data="M1.5,2.5 H14.5 V13.5 H1.5 Z M5,6 H11 V10 H5 Z" />
+                                <TextBlock Text="Spotlight" />
+                            </StackPanel>
+                        </RadioButton>
                         <RadioButton x:Name="BlurTool" Style="{StaticResource ToolSegment}" AutomationProperties.Name="Blur Box" Click="Tool_Click" ToolTip="Blur Box">
                             <StackPanel Orientation="Horizontal">
                                 <Path Style="{StaticResource ToolIcon}" Data="M2.5,3.5 H13.5 V12.5 H2.5 Z M5.5,10 L10,5.5 M8,10.5 L11,7.5 M5,7.5 L7.5,5" />
@@ -103,7 +110,7 @@
                 </StackPanel>
                 <CheckBox x:Name="Fill" Content="Fill" Click="Toggle_Click" Margin="0,0,20,0" />
                 <CheckBox x:Name="Rounded" Content="Rounded corners" Click="Toggle_Click" />
-                <TextBlock x:Name="NoSettings" Text="Blur Box has no settings: it always blurs strongly." Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                <TextBlock x:Name="NoSettings" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
             </WrapPanel>
         </Border>
 

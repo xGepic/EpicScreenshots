@@ -132,7 +132,7 @@ public partial class EditorWindow : Window
     {
         AnnotationKind.HighlightBox => "Highlight Box", AnnotationKind.Arrow => "Arrow",
         AnnotationKind.TextBox => "Text Box", AnnotationKind.BlurBox => "Blur Box",
-        AnnotationKind.NumberBadge => "Number Badge", _ => k.ToString(),
+        AnnotationKind.NumberBadge => "Number Badge", AnnotationKind.Spotlight => "Spotlight", _ => k.ToString(),
     };
 
     /// DIPs per Capture pixel at the current zoom.
@@ -211,10 +211,14 @@ public partial class EditorWindow : Window
         TextTool.IsChecked = s.Tool == AnnotationKind.TextBox;
         BlurTool.IsChecked = s.Tool == AnnotationKind.BlurBox;
         NumberTool.IsChecked = s.Tool == AnnotationKind.NumberBadge;
+        SpotlightTool.IsChecked = s.Tool == AnnotationKind.Spotlight;
 
         Visibility Show(bool on) => on ? Visibility.Visible : Visibility.Collapsed;
-        ColorControls.Visibility = Show(s.Tool != AnnotationKind.BlurBox);
-        NoSettings.Visibility = Show(s.Tool == AnnotationKind.BlurBox);
+        ColorControls.Visibility = Show(s.Tool is not (AnnotationKind.BlurBox or AnnotationKind.Spotlight));
+        NoSettings.Visibility = Show(s.Tool is AnnotationKind.BlurBox or AnnotationKind.Spotlight);
+        NoSettings.Text = s.Tool == AnnotationKind.Spotlight
+            ? "Spotlight has no settings: everything outside it is dimmed."
+            : "Blur Box has no settings: it always blurs strongly.";
         ThicknessControls.Visibility = Show(s.Tool is AnnotationKind.HighlightBox or AnnotationKind.Arrow);
         FontSizeControls.Visibility = Show(s.Tool is AnnotationKind.TextBox or AnnotationKind.NumberBadge);
         FontSizeLabel.Text = s.Tool == AnnotationKind.NumberBadge ? "SIZE" : "FONT SIZE";
@@ -253,7 +257,8 @@ public partial class EditorWindow : Window
         sender == ArrowTool ? AnnotationKind.Arrow :
         sender == TextTool ? AnnotationKind.TextBox :
         sender == BlurTool ? AnnotationKind.BlurBox :
-        sender == NumberTool ? AnnotationKind.NumberBadge : AnnotationKind.HighlightBox);
+        sender == NumberTool ? AnnotationKind.NumberBadge :
+        sender == SpotlightTool ? AnnotationKind.Spotlight : AnnotationKind.HighlightBox);
 
     CapturePoint At(MouseEventArgs e)
     {

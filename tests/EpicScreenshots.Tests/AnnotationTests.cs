@@ -561,4 +561,43 @@ public class AnnotationTests
         AssertColor(Red, output, 100 - 13, 75);      // inside the circle, left of the number
         AssertColor(GrayRgb, output, 100 - 22, 75);  // outside its 18 px radius
     }
+
+    // Spotlight: everything outside is dimmed (gray 0x80 becomes about 0x39 under 55% black).
+    static readonly (byte, byte, byte) DimmedGray = (0x39, 0x39, 0x39);
+
+    [Fact]
+    public void A_Spotlight_dims_everything_outside_it_and_leaves_the_inside_alone()
+    {
+        session.SelectTool(AnnotationKind.Spotlight);
+        Drag(50, 40, 150, 110);
+        var output = CopyOutput();
+
+        AssertColor(GrayRgb, output, 100, 75);
+        AssertColor(DimmedGray, output, 20, 20);
+        AssertColor(DimmedGray, output, 180, 130);
+    }
+
+    [Fact]
+    public void Several_Spotlights_all_stay_bright()
+    {
+        session.SelectTool(AnnotationKind.Spotlight);
+        Drag(10, 10, 60, 60);
+        Drag(120, 80, 190, 140);
+        var output = CopyOutput();
+
+        AssertColor(GrayRgb, output, 35, 35);
+        AssertColor(GrayRgb, output, 155, 110);
+        AssertColor(DimmedGray, output, 90, 70);
+    }
+
+    [Fact]
+    public void Other_Annotations_stay_bright_outside_a_Spotlight()
+    {
+        Drag(10, 10, 60, 60);                  // a red Highlight Box, drawn first
+        session.SelectTool(AnnotationKind.Spotlight);
+        Drag(100, 60, 190, 140);
+        var output = CopyOutput();
+
+        AssertColor(Red, output, 11, 30);      // on the box's 4 px outline
+    }
 }
