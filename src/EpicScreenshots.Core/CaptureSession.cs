@@ -140,9 +140,14 @@ public sealed class CaptureSession(
         Changed();
     }
 
-    /// A Text Box's bounds follow its text and font size.
+    /// A Text Box's bounds follow its text and font size; a Number Badge's circle follows its size, around the same center.
     Annotation Fit(Annotation a)
     {
+        if (a.Kind == AnnotationKind.NumberBadge)
+        {
+            double r = a.Style.FontSize * 0.75, cx = (a.Left + a.Right) / 2, cy = (a.Top + a.Bottom) / 2;
+            return a with { Start = new(cx - r, cy - r), End = new(cx + r, cy + r) };
+        }
         if (a.Kind != AnnotationKind.TextBox) return a;
         var (w, h) = renderer.MeasureText(a.Text, a.Style);
         return a with { End = a.Start.Offset(w, h) };
@@ -155,6 +160,12 @@ public sealed class CaptureSession(
         {
             annotations.Deselect();
             textEdit = (new Annotation(AnnotationKind.TextBox, p, p, StyleFor(tool)), null);
+        }
+        else if (tool == AnnotationKind.NumberBadge && annotations.HitTest(p) == null)
+        {
+            // One more than the highest badge, so deleting or undoing never repeats a number by accident.
+            var next = annotations.Items.Where(a => a.Kind == AnnotationKind.NumberBadge).Select(a => int.Parse(a.Text)).DefaultIfEmpty(0).Max() + 1;
+            annotations.Add(Fit(new Annotation(AnnotationKind.NumberBadge, p, p, StyleFor(tool), next.ToString())));
         }
         else
         {

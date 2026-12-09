@@ -504,4 +504,61 @@ public class AnnotationTests
         AssertColor(Red, output, 21, 80);
         AssertColor(Red, output, 61, 80);
     }
+
+    // Number Badges. Default size 24: a 36 px circle centered on the click.
+    void Click(double x, double y)
+    {
+        session.PointerDown(new CapturePoint(x, y));
+        session.PointerUp(new CapturePoint(x, y));
+    }
+
+    string[] BadgeNumbers() => view.State!.Annotations.Where(a => a.Kind == AnnotationKind.NumberBadge).Select(a => a.Text).ToArray();
+
+    [Fact]
+    public void Each_click_with_the_Number_Badge_tool_places_the_next_number()
+    {
+        session.SelectTool(AnnotationKind.NumberBadge);
+        Click(30, 30);
+        Click(90, 30);
+        Click(150, 30);
+
+        Assert.Equal(["1", "2", "3"], BadgeNumbers());
+    }
+
+    [Fact]
+    public void After_deleting_a_badge_the_next_one_is_still_one_more_than_the_highest()
+    {
+        session.SelectTool(AnnotationKind.NumberBadge);
+        Click(30, 30);
+        Click(90, 30);
+        Click(150, 30);
+        Click(90, 30);              // selects badge 2
+        session.Delete();
+        session.SelectTool(AnnotationKind.NumberBadge);
+        Click(90, 100);
+
+        Assert.Equal(["1", "3", "4"], BadgeNumbers());
+    }
+
+    [Fact]
+    public void Placing_a_badge_is_one_undo_step()
+    {
+        session.SelectTool(AnnotationKind.NumberBadge);
+        Click(30, 30);
+        Click(90, 30);
+        session.Undo();
+
+        Assert.Equal(["1"], BadgeNumbers());
+    }
+
+    [Fact]
+    public void A_Number_Badge_is_a_filled_circle_in_its_color_in_the_Copy_output()
+    {
+        session.SelectTool(AnnotationKind.NumberBadge);
+        Click(100, 75);
+        var output = CopyOutput();
+
+        AssertColor(Red, output, 100 - 13, 75);      // inside the circle, left of the number
+        AssertColor(GrayRgb, output, 100 - 22, 75);  // outside its 18 px radius
+    }
 }

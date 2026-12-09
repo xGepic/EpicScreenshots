@@ -87,6 +87,7 @@ public sealed class WpfRenderer : IRenderer
         {
             case AnnotationKind.Arrow: DrawArrow(dc, a); break;
             case AnnotationKind.TextBox: DrawText(dc, a); break;
+            case AnnotationKind.NumberBadge: DrawNumberBadge(dc, a); break;
             default: DrawHighlightBox(dc, a); break;
         }
     }
@@ -97,6 +98,21 @@ public sealed class WpfRenderer : IRenderer
         dc.PushClip(new RectangleGeometry(new Rect(a.Left, a.Top, a.Right - a.Left, a.Bottom - a.Top)));
         dc.DrawImage(source, new Rect(0, 0, capture.Width, capture.Height));
         dc.Pop();
+    }
+
+    static readonly Typeface BadgeFont = new(TextFont, FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
+
+    /// A filled circle with its number centered, in black or white, whichever contrasts with the color.
+    static void DrawNumberBadge(DrawingContext dc, Annotation a)
+    {
+        var color = ColorOf(a.Style.Color);
+        var center = new Point((a.Left + a.Right) / 2, (a.Top + a.Bottom) / 2);
+        double r = (a.Right - a.Left) / 2;
+        dc.DrawEllipse(new SolidColorBrush(color), null, center, r, r);
+        var ink = 0.299 * color.R + 0.587 * color.G + 0.114 * color.B > 160 ? Brushes.Black : Brushes.White;
+        var text = new FormattedText(a.Text, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+            BadgeFont, a.Style.FontSize * (a.Text.Length > 2 ? 0.6 : 0.8), ink, pixelsPerDip: 1);
+        dc.DrawText(text, new Point(center.X - text.Width / 2, center.Y - text.Height / 2));
     }
 
     static void DrawArrow(DrawingContext dc, Annotation a)

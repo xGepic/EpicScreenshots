@@ -21,7 +21,7 @@ Built from [spec.md](spec.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.md).
 | 15 | Select and delete Recent Captures               | 14             | [x]  |
 | 16 | Window Areas (click to capture a window or page) | 04             | [x]  |
 | 17 | Drag and copy Recent Captures                   | 15             | [ ]  |
-| 18 | Number Badge                                    | 07             | [ ]  |
+| 18 | Number Badge                                    | 07             | [x]  |
 | 19 | Finish note                                     | 03             | [x]  |
 | 20 | Keep 10                                         | 14             | [x]  |
 
