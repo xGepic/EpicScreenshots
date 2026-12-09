@@ -24,6 +24,8 @@ Built from [spec.md](spec.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.md).
 | 18 | Number Badge                                    | 07             | [x]  |
 | 19 | Finish note                                     | 03             | [x]  |
 | 20 | Keep 10                                         | 14             | [x]  |
+| 21 | Instant Copy                                    | 16, 19         | [ ]  |
+| 22 | Spotlight                                       | 07             | [ ]  |
 
 ---
 
@@ -301,4 +303,26 @@ Built from [spec.md](spec.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.md).
 - [ ] Tests: 11th Capture recycles the oldest; other files untouched; off by default; Save As doesn't prune; same-second names ordered right
 - [ ] File store port: list and recycle
 - [ ] Main Window switch
+
+## 21: Instant Copy
+
+**What to build:** Holding Shift while clicking a Window Area, pressing Enter, or releasing a drag copies the Capture straight away, without the Editor, by Copy's rules.
+
+**Blocked by:** 16, 19
+
+**Status:** ready-for-agent
+
+- [ ] Tests: Shift-click and Shift-drag copy without opening the Editor; file, Delete After Copy and note as Copy
+- [ ] Frozen Screen passes Shift through
+
+## 22: Spotlight
+
+**What to build:** A sixth tool draws Spotlights: everything outside them is dimmed. Several Spotlights all stay bright. No settings.
+
+**Blocked by:** 07
+
+**Status:** ready-for-agent
+
+- [ ] Tests: outside dimmed, inside unchanged; two Spotlights both bright
+- [ ] Editor: tool segment with drawn icon; "no settings" line
 

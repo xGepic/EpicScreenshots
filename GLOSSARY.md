@@ -33,7 +33,7 @@ The window that opens after a Region is chosen, where the user adds Annotations 
 _Avoid_: Viewer, preview
 
 **Annotation**:
-A mark the user draws on a Capture: a Highlight Box, an Arrow, a Text Box, a Blur Box, or a Number Badge. Stays selectable and editable until the Capture leaves the Editor.
+A mark the user draws on a Capture: a Highlight Box, an Arrow, a Text Box, a Blur Box, a Number Badge, or a Spotlight. Stays selectable and editable until the Capture leaves the Editor.
 _Avoid_: Shape, drawing, markup
 
 **Highlight Box**:
@@ -55,6 +55,10 @@ _Avoid_: Redaction, censor, mask
 An Annotation that is a filled circle with a step number, placed with one click; the next one gets the next number.
 _Avoid_: Counter, step marker, bullet
 
+**Spotlight**:
+A rectangular Annotation that dims everything outside it, so the inside stands out.
+_Avoid_: Focus, vignette, dim box
+
 **Tool Settings**:
 The last-used color, thickness, font size and fill choices for each kind of Annotation, kept between Captures and app restarts.
 _Avoid_: Preferences, defaults
@@ -67,6 +71,10 @@ _Avoid_: Redo (that reverses an Undo), recapture
 
 **Copy**:
 Putting the annotated Capture on the clipboard and closing the Editor. Also saves it to the Screenshot Folder unless Delete After Copy is on.
+
+**Instant Copy**:
+Copy straight from the Frozen Screen, without the Editor: Shift held while clicking, pressing Enter or releasing a drag.
+_Avoid_: Quick copy, direct copy
 
 **Save**:
 Writing the annotated Capture to the Screenshot Folder and closing the Editor. Does not touch the clipboard.
