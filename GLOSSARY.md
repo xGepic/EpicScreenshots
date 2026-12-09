@@ -33,7 +33,7 @@ The window that opens after a Region is chosen, where the user adds Annotations 
 _Avoid_: Viewer, preview
 
 **Annotation**:
-A mark the user draws on a Capture: a Highlight Box, an Arrow, a Text Box, or a Blur Box. Stays selectable and editable until the Capture leaves the Editor.
+A mark the user draws on a Capture: a Highlight Box, an Arrow, a Text Box, a Blur Box, or a Number Badge. Stays selectable and editable until the Capture leaves the Editor.
 _Avoid_: Shape, drawing, markup
 
 **Highlight Box**:
@@ -50,6 +50,10 @@ _Avoid_: Label, caption
 **Blur Box**:
 A rectangular Annotation that makes the part of the Capture under it unreadable, used to hide sensitive data.
 _Avoid_: Redaction, censor, mask
+
+**Number Badge**:
+An Annotation that is a filled circle with a step number, placed with one click; the next one gets the next number.
+_Avoid_: Counter, step marker, bullet
 
 **Tool Settings**:
 The last-used color, thickness, font size and fill choices for each kind of Annotation, kept between Captures and app restarts.
@@ -76,6 +80,10 @@ _Avoid_: Delete, cancel
 
 **Delete After Copy**:
 A setting that makes Copy leave no file behind.
+
+**Keep 10**:
+A setting that, after each Capture saved to the Screenshot Folder, moves the oldest Captures there to the Recycle Bin so only the newest 10 remain. Touches only files EpicScreenshots named.
+_Avoid_: Auto-delete, cleanup, rotation
 
 **Screenshot Folder**:
 The user-configured folder where Captures are saved as files named by date and time.

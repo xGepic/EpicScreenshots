@@ -20,6 +20,10 @@ Built from [spec.md](spec.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.md).
 | 14 | Main Window                                     | 12             | [x]  |
 | 15 | Select and delete Recent Captures               | 14             | [x]  |
 | 16 | Window Areas (click to capture a window or page) | 04             | [x]  |
+| 17 | Drag and copy Recent Captures                   | 15             | [ ]  |
+| 18 | Number Badge                                    | 07             | [ ]  |
+| 19 | Finish note                                     | 03             | [ ]  |
+| 20 | Keep 10                                         | 14             | [ ]  |
 
 ---
 
@@ -250,4 +254,51 @@ Built from [spec.md](spec.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.md).
 - [ ] Frozen Screen: outline on hover; click under the drag distance or Enter captures; drag unchanged
 - [ ] Tests at the Capture Session for the area rules
 - [ ] Manual check: Chrome/Edge page area, a whole window, the taskbar, a second monitor
+
+## 17: Drag and copy Recent Captures
+
+**What to build:** Dragging a Recent Capture starts a file drag into any app that accepts files. Ctrl+C on the selected one copies the image and the file.
+
+**Blocked by:** 15
+
+**Status:** ready-for-agent
+
+- [ ] Drag a thumbnail out as a file (copy)
+- [ ] Ctrl+C on the selected thumbnail: image + file on the clipboard
+- [ ] Manual check: drag into Explorer and a chat; paste after Ctrl+C
+
+## 18: Number Badge
+
+**What to build:** A fifth tool places numbered circles: each click adds the next number (highest + 1) as one undo step. Color and size are Tool Settings; badges select, move, restyle and delete like other Annotations.
+
+**Blocked by:** 07
+
+**Status:** ready-for-agent
+
+- [ ] Tests: clicks number 1, 2, 3; after deleting the highest, the next is highest + 1; undo; badge color in Copy output
+- [ ] Editor: tool segment with a drawn icon; COLOR and SIZE in the style row; status line name
+- [ ] Renderer: filled circle, contrasting bold number
+
+## 19: Finish note
+
+**What to build:** After Copy, Save and Save As a small note near the tray says what happened ("Copied 1040 × 600") for about 1.5 s. It never takes focus, ignores clicks and never appears in a Capture.
+
+**Blocked by:** 03
+
+**Status:** ready-for-agent
+
+- [ ] Tests: the view gets the message after Copy, Save and Save As, and none after Discard
+- [ ] Shell: non-activating, click-through, capture-excluded note window
+
+## 20: Keep 10
+
+**What to build:** A Keep 10 setting in the Main Window (off by default). When on, each Capture written to the Screenshot Folder sends the oldest Captures there to the Recycle Bin so only the newest 10 remain. Only files with EpicScreenshots' own names count.
+
+**Blocked by:** 14
+
+**Status:** ready-for-agent
+
+- [ ] Tests: 11th Capture recycles the oldest; other files untouched; off by default; Save As doesn't prune; same-second names ordered right
+- [ ] File store port: list and recycle
+- [ ] Main Window switch
 

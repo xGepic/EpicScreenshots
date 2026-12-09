@@ -106,6 +106,16 @@ EpicScreenshots is a small Windows tray app with a Main Window that opens when I
 73. As a user, I want dragging to keep selecting a Region by hand, so that I can still capture exactly what I want.
 74. As a user, I want the Window Area to be the smallest window part under the cursor in the topmost window there, clipped to that monitor, so that the outline matches what I see.
 
+### More from Recent Captures, Number Badges, feedback, Keep 10
+75. As a user, I want to drag a Recent Capture out of the Main Window into a chat, an email or a folder, so that I can send an older screenshot without opening Explorer.
+76. As a user, I want Ctrl+C on the selected Recent Capture to copy it (as an image and as a file), so that I can paste it again.
+77. As a user, I want a Number Badge tool that places a filled circle with the next number (1, 2, 3, …) at each click, so that I can show steps in order.
+78. As a user, I want the next Number Badge to be one more than the highest one on the Capture, so that deleting or undoing never produces two of the same number by accident.
+79. As a user, I want to set a Number Badge's color and size, remembered like other Tool Settings, and move, restyle and delete it like other Annotations, so that badges behave like the rest.
+80. As a user, I want a short note near the tray after Copy, Save and Save As ("Copied 1040 × 600"), so that I know it worked before I paste.
+81. As a user, I want a Keep 10 setting that, when a new Capture is saved to the Screenshot Folder, moves the oldest Captures there to the Recycle Bin so only the newest 10 remain, so that the folder never fills up.
+82. As a user, I want Keep 10 to touch only files EpicScreenshots named itself, and to be off on first start, so that my other images are never deleted.
+
 ## Implementation Decisions
 
 - **Platform and stack:** Windows only, C# with WPF on .NET 10 (LTS), shipped as a single exe. See ADR 0001 for why not WinUI 3.
@@ -123,6 +133,10 @@ EpicScreenshots is a small Windows tray app with a Main Window that opens when I
 - **Editor placement:** always the Windows primary display.
 - **Finishing actions:** Copy, Save and Save As all close the Editor. X is a Discard. Copy writes a file unless Delete After Copy is on. Save never touches the clipboard.
 - **Files:** PNG only, named by date and time down to the second.
+- **Keep 10:** a setting, off by default. After Copy or Save writes a file to the Screenshot Folder, the session lists the folder's Captures (files named `yyyy-MM-dd_HH-mm-ss.png` or `… (n).png`, oldest by that name) and sends all but the newest 10 to the Recycle Bin through the file store port. Other files are never touched. Save As (anywhere) does not prune.
+- **Number Badge:** a fifth Annotation kind. A click with the tool where no Annotation is hit places a badge centered on the click, numbered one more than the highest badge on the Capture, as one undo step. Style: color and size (font-size choices; diameter 1.5 × size). No resize handles; select, move, restyle, delete, undo like the others. The number is white or black, whichever contrasts with the color.
+- **Finish note:** after Copy, Save and Save As the session tells the view a short message ("Copied W × H", "Saved W × H"). The Shell shows it for about 1.5 s in a small non-activating, click-through window near the tray, excluded from screen capture.
+- **Recent Captures, more:** dragging a thumbnail starts a file drag (copy). Ctrl+C on the selected one puts the image and the file on the clipboard.
 - **Blur Box:** a strong blur with a fixed strength and no user parameter. It has to be strong enough that text can't be reconstructed.
 - **Main Window:** opens at start (after the first-start folder prompt) and on a tray-icon click; tray Settings opens it too. The separate Settings window is gone; its controls move into the Main Window unchanged. Recent Captures: the newest 12 PNG files in the Screenshot Folder by modified time. Click selects, double-click opens, Del moves the selected file to the Recycle Bin (no confirmation, since the Recycle Bin is the undo). Closing hides it; Exit in the tray menu still quits.
 - **App icon:** one multi-size .ico (16 to 256 px) used for the exe, the tray icon and every window. Designed with the impeccable design skill.
@@ -134,7 +148,7 @@ EpicScreenshots is a small Windows tray app with a Main Window that opens when I
 - **Exception: the JSON settings store** is tested directly against a temp file (defaults, round trip across a restart, corrupt file), because the Capture Session only ever sees a fake store.
 - **Fakes at the ports:** the screen grabber returns known bitmaps for several monitors, including mixed DPI scales. The clipboard, file store, settings store and pickers record calls and return scripted answers.
 - **Rendering is tested through Copy output:** for example, pixels at a Highlight Box's outline have its color, the area under a Blur Box no longer matches the source pixels, and the output size equals the Region's physical pixel size on a scaled monitor.
-- **Covered behaviors:** Window Area choice (smallest part, topmost window wins, clipped to the monitor, mixed DPI); Region clamping and mixed-DPI output size; Copy with Delete After Copy on and off; Save without clipboard; Save As destination; Discard writes nothing; Retake and hotkey-during-Editor keep the old Capture until a new Region, with Esc restoring it; Annotation add, move, resize, restyle, delete and undo/redo; Tool Settings remembered across Captures and restarts; first start without a Screenshot Folder; a missing Screenshot Folder on Save.
+- **Covered behaviors:** Keep 10 (only own names, oldest first, off by default, Save As exempt); Number Badges (numbering, next after delete/undo, output pixels); finish notes; Window Area choice (smallest part, topmost window wins, clipped to the monitor, mixed DPI); Region clamping and mixed-DPI output size; Copy with Delete After Copy on and off; Save without clipboard; Save As destination; Discard writes nothing; Retake and hotkey-during-Editor keep the old Capture until a new Region, with Esc restoring it; Annotation add, move, resize, restyle, delete and undo/redo; Tool Settings remembered across Captures and restarts; first start without a Screenshot Folder; a missing Screenshot Folder on Save.
 - **Not automated (manual check):** hotkey registration, tray icon and menu, single-instance guard, Frozen Screen windows, the Main Window (hiding before a Capture, Recent Captures), Editor and Main Window appearance, the app icon.
 - **Prior art:** none. This is a new repository, and these tests set the pattern.
 
