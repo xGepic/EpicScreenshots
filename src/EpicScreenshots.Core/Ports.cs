@@ -59,6 +59,9 @@ public interface ISessionView
     void CloseEditor();
     /// The Annotations and tool state changed; called after every Editor change.
     void UpdateEditor(EditorState state);
+
+    /// A short note after a finishing action, such as "Copied 1040 × 600".
+    void ShowNote(string message);
 }
 
 public sealed record EditorState(

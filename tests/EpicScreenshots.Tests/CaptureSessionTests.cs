@@ -435,4 +435,30 @@ public class CaptureSessionTests
         session.Save();                                 // 12 own Captures now: the two oldest go
         Assert.Equal([@"C:\Shots\2026-12-08_14-30-05.png", @"C:\Shots\2026-12-08_14-30-05 (2).png"], files.Recycled);
     }
+
+    // Finish notes. CaptureOnPrimary makes a 100 x 50 Capture.
+    [Fact]
+    public void Copy_Save_and_Save_As_each_leave_a_short_note()
+    {
+        CaptureOnPrimary();
+        session.Copy();
+        CaptureOnPrimary();
+        session.Save();
+        CaptureOnPrimary();
+        pickers.SaveFileAnswers.Enqueue(@"E:\elsewhere\bug.png");
+        session.SaveAs();
+
+        Assert.Equal(["Copied 100 × 50", "Saved 100 × 50", "Saved 100 × 50"], view.Notes);
+    }
+
+    [Fact]
+    public void Discard_and_a_cancelled_Save_As_leave_no_note()
+    {
+        CaptureOnPrimary();
+        pickers.SaveFileAnswers.Enqueue(null);
+        session.SaveAs();
+        session.Discard();
+
+        Assert.Empty(view.Notes);
+    }
 }

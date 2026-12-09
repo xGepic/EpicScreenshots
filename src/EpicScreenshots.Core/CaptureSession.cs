@@ -212,12 +212,14 @@ public sealed class CaptureSession(
         clipboard.SetImage(output);
         // The clipboard already holds the Capture, so a cancelled folder prompt loses nothing.
         if (!settings.Load().DeleteAfterCopy) WriteToScreenshotFolder(output);
-        Finish();
+        Finish($"Copied {output.Width} × {output.Height}");
     }
 
     public void Save()
     {
-        if (Editing && WriteToScreenshotFolder(Output())) Finish();
+        if (!Editing) return;
+        var output = Output();
+        if (WriteToScreenshotFolder(output)) Finish($"Saved {output.Width} × {output.Height}");
     }
 
     public void SaveAs()
@@ -225,8 +227,9 @@ public sealed class CaptureSession(
         if (!Editing) return;
         var path = Prompt(() => pickers.PickSaveFile(FileName() + ".png"));
         if (path == null) return;
-        files.WritePng(path, Output());
-        Finish();
+        var output = Output();
+        files.WritePng(path, output);
+        Finish($"Saved {output.Width} × {output.Height}");
     }
 
     /// The Editor's X.
@@ -235,10 +238,11 @@ public sealed class CaptureSession(
         if (Editing) Finish();
     }
 
-    void Finish()
+    void Finish(string? note = null)
     {
         capture = null;
         view.CloseEditor();
+        if (note != null) view.ShowNote(note);
     }
 
     string FileName() => clock.GetLocalNow().ToString("yyyy-MM-dd_HH-mm-ss");

@@ -22,7 +22,7 @@ Built from [spec.md](spec.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.md).
 | 16 | Window Areas (click to capture a window or page) | 04             | [x]  |
 | 17 | Drag and copy Recent Captures                   | 15             | [ ]  |
 | 18 | Number Badge                                    | 07             | [ ]  |
-| 19 | Finish note                                     | 03             | [ ]  |
+| 19 | Finish note                                     | 03             | [x]  |
 | 20 | Keep 10                                         | 14             | [x]  |
 
 ---

@@ -57,6 +57,16 @@ sealed class ShellView(WpfRenderer renderer) : ISessionView
 
     public void UpdateEditor(EditorState state) => editor?.Update(state);
 
+    NoteWindow? note;
+
+    public void ShowNote(string message)
+    {
+        note?.Close();
+        note = new NoteWindow(message);
+        note.Closed += (_, _) => note = null;
+        note.Show();
+    }
+
     public void CloseEditor()
     {
         var w = editor;

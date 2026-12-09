@@ -99,6 +99,8 @@ class FakeView : ISessionView
     public void CloseEditor() => EditorVisible = false;
     public EditorState? State { get; private set; }
     public void UpdateEditor(EditorState state) => State = state;
+    public List<string> Notes { get; } = [];
+    public void ShowNote(string message) => Notes.Add(message);
 }
 
 class FakeClock(DateTimeOffset now) : TimeProvider
