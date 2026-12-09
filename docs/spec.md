@@ -93,10 +93,11 @@ EpicScreenshots is a small Windows tray app with a Main Window that opens when I
 62. As a user, I want a big Capture button in the Main Window, with the Capture Hotkey shown next to it, so that I can start a Capture and learn the key.
 63. As a user, I want the Main Window hidden before the screens are grabbed, and to stay hidden after the Capture, so that it never appears in a Capture.
 64. As a user, I want my Recent Captures (the newest PNGs in the Screenshot Folder) shown as thumbnails, newest first, so that I can find a recent screenshot quickly.
-65. As a user, I want clicking a Recent Capture to open it in my default image viewer, so that I can look at it or share it.
+65. As a user, I want clicking a Recent Capture to select it and double-clicking it to open it in my default image viewer, so that I can pick one without opening it, or look at it and share it.
 66. As a user, I want the Recent Captures to refresh whenever the Main Window is shown, so that new files appear.
 67. As a user, I want a short list of the keys (Capture Hotkey, Esc, Del, Ctrl+Z, Ctrl+Y, Ctrl+C, double-click to edit a Text Box) in the Main Window, so that I can look them up.
 68. As a user, I want the app to have its own icon in the tray, the taskbar, its windows and the exe, so that I can recognise it.
+69. As a user, I want Del to move the selected Recent Capture from the Screenshot Folder to the Recycle Bin, with the next one selected, so that I can clean up old screenshots without leaving the app, and undo a mistake from the Recycle Bin.
 
 ## Implementation Decisions
 
@@ -115,7 +116,7 @@ EpicScreenshots is a small Windows tray app with a Main Window that opens when I
 - **Finishing actions:** Copy, Save and Save As all close the Editor. X is a Discard. Copy writes a file unless Delete After Copy is on. Save never touches the clipboard.
 - **Files:** PNG only, named by date and time down to the second.
 - **Blur Box:** a strong blur with a fixed strength and no user parameter. It has to be strong enough that text can't be reconstructed.
-- **Main Window:** opens at start (after the first-start folder prompt) and on a tray-icon click; tray Settings opens it too. The separate Settings window is gone; its controls move into the Main Window unchanged. Recent Captures: the newest 12 PNG files in the Screenshot Folder by modified time. Closing hides it; Exit in the tray menu still quits.
+- **Main Window:** opens at start (after the first-start folder prompt) and on a tray-icon click; tray Settings opens it too. The separate Settings window is gone; its controls move into the Main Window unchanged. Recent Captures: the newest 12 PNG files in the Screenshot Folder by modified time. Click selects, double-click opens, Del moves the selected file to the Recycle Bin (no confirmation, since the Recycle Bin is the undo). Closing hides it; Exit in the tray menu still quits.
 - **App icon:** one multi-size .ico (16 to 256 px) used for the exe, the tray icon and every window. Designed with the impeccable design skill.
 - **Visual design** (color picker presentation, toolbar layout, Editor and Settings look) is decided separately with the impeccable design skill. This spec fixes behavior only.
 

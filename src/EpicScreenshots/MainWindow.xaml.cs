@@ -73,20 +73,46 @@ public partial class MainWindow : Window
         NoRecent.Visibility = files.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    Button Thumbnail(FileInfo file)
+    static ListBoxItem Thumbnail(FileInfo file)
     {
-        var b = new Button
+        var item = new ListBoxItem
         {
-            Style = (Style)FindResource("Thumb"), Tag = file.LastWriteTime.ToString("g"), ToolTip = file.Name,
+            Tag = file.LastWriteTime.ToString("g"), ToolTip = file.Name, DataContext = file.FullName,
             Content = new Image { Source = Load(file.FullName) },
         };
-        AutomationProperties.SetName(b, file.Name);
-        b.Click += (_, _) =>
+        AutomationProperties.SetName(item, file.Name);
+        return item;
+    }
+
+    void Thumb_DoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        var path = (string)((ListBoxItem)sender).DataContext;
+        if (File.Exists(path)) Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+        else ShowRecent(settings.Load().ScreenshotFolder); // gone since the list was built
+    }
+
+    /// Del: to the Recycle Bin (that is the undo, so no confirmation), then select the one that took its place.
+    void Recent_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Delete || Recent.SelectedItem is not ListBoxItem item) return;
+        e.Handled = true;
+        var index = Recent.SelectedIndex;
+        try
         {
-            if (File.Exists(file.FullName)) Process.Start(new ProcessStartInfo(file.FullName) { UseShellExecute = true });
-            else ShowRecent(settings.Load().ScreenshotFolder); // gone since the list was built
-        };
-        return b;
+            Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile((string)item.DataContext,
+                Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
+        {
+            MessageBox.Show(this, $"{Path.GetFileName((string)item.DataContext)} could not be deleted: {ex.Message}", "EpicScreenshots",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        ShowRecent(settings.Load().ScreenshotFolder);
+        if (Recent.Items.Count == 0) return;
+        Recent.SelectedIndex = Math.Min(index, Recent.Items.Count - 1);
+        // Keep keyboard focus on the list so the next Del works right away.
+        Recent.UpdateLayout();
+        (Recent.ItemContainerGenerator.ContainerFromIndex(Recent.SelectedIndex) as ListBoxItem)?.Focus();
     }
 
     /// Decoded small and fully read, so the file isn't locked while it's shown.
@@ -118,7 +144,7 @@ public partial class MainWindow : Window
         [
             ([captureHotkey], "Start a Capture, or a Retake while the Editor is open"),
             (["Esc"], "Cancel the Region; during a Retake, back to the old Capture"),
-            (["Del"], "Delete the selected Annotation"),
+            (["Del"], "Delete the selected Annotation or Recent Capture"),
             (["Ctrl+Z"], "Undo"),
             (["Ctrl+Y"], "Redo"),
             (["Ctrl+C"], "Copy and close the Editor"),

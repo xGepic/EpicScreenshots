@@ -18,6 +18,7 @@ Built from [spec.md](spec.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.md).
 | 12 | Visual design pass (impeccable)                 | 08, 09, 10, 11 | [x]  |
 | 13 | App icon (impeccable)                           | 12             | [x]  |
 | 14 | Main Window                                     | 12             | [x]  |
+| 15 | Select and delete Recent Captures               | 14             | [x]  |
 
 ---
 
@@ -221,4 +222,17 @@ Built from [spec.md](spec.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.md).
 - [ ] Settings controls moved in from the Settings window (behavior unchanged); the Settings window is removed
 - [ ] Key list
 - [ ] All tests still pass; manual check of every item above
+
+## 15: Select and delete Recent Captures
+
+**What to build:** In the Main Window, one click on a Recent Capture selects it; a double-click opens it in the default viewer. Del moves the selected file to the Recycle Bin, refreshes the list and selects the next one.
+
+**Blocked by:** 14
+
+**Status:** ready-for-agent
+
+- [ ] Click selects (visible selected state); double-click opens
+- [ ] Del sends the selected file to the Recycle Bin; list refreshes; next one selected
+- [ ] A file that is already gone or locked shows a message and the list refreshes
+- [ ] Manual check of all three
 

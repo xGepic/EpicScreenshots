@@ -234,7 +234,7 @@ A run of choices inside one seamed well; the checked one lights blue.
 A key name as printed on the keyboard: elevated fill, 1 px seam border with a 2 px bottom edge, 4 px radius, 7 px by 1 px padding, ink text in the UI font (key names are words, not figures). Used for the hotkey beside the Capture button and in the KEYS list.
 
 ### Recent Capture Thumbnails
-A 140 by 79 px frame on the well with a 1 px seam border, 4 px radius and 4 px inset; the image fits inside. Below it, the file time in 11px mono, muted. Hover turns the frame edge signal blue; the whole thumbnail is one button that opens the file. With no files, a muted line says so instead.
+A 140 by 79 px frame on the well with a 1 px seam border, 4 px radius and 4 px inset; the image fits inside. Below it, the file time in 11px mono, muted. Hover lifts the frame edge to the hover edge. Selected: a 2 px signal-blue ring and the time in signal blue. Click selects, double-click opens, Del sends it to the Recycle Bin. With no files, a muted line says so instead.
 
 ### App Icon
 `src/EpicScreenshots/app.ico`, used by the exe, the tray and every window (via the DarkWindow style). Four signal-blue crop corners frame a solid action-blue square: the Region and the mark. Drawn per size on whole pixels, never scaled from one master, so 16 px stays crisp in the tray. Frames 16, 20, 24, 32, 48, 64, 256, stored as PNG. Geometry for size s (all values rounded to whole pixels):

@@ -23,26 +23,32 @@
             <Setter Property="HorizontalAlignment" Value="Left" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
-        <!-- A Recent Capture: the image on the well, the time below. -->
-        <Style x:Key="Thumb" TargetType="Button">
+        <!-- A Recent Capture: the image on the well, the time below. Selected: a 2 px signal-blue ring and the time lit. -->
+        <Style x:Key="Thumb" TargetType="ListBoxItem">
             <Setter Property="Width" Value="140" />
             <Setter Property="Margin" Value="0,0,12,12" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <EventSetter Event="MouseDoubleClick" Handler="Thumb_DoubleClick" />
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="Button">
+                    <ControlTemplate TargetType="ListBoxItem">
                         <StackPanel Background="Transparent">
                             <Border x:Name="Frame" Height="79" Background="{StaticResource WellBrush}" BorderBrush="{StaticResource SeamBrush}"
                                     BorderThickness="1" CornerRadius="4" Padding="4">
                                 <ContentPresenter />
                             </Border>
-                            <TextBlock Text="{TemplateBinding Tag}" Margin="2,6,0,0" FontFamily="{StaticResource FigureFont}" FontSize="11"
+                            <TextBlock x:Name="Time" Text="{TemplateBinding Tag}" Margin="2,6,0,0" FontFamily="{StaticResource FigureFont}" FontSize="11"
                                        Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource HoverBorderBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                <Setter TargetName="Frame" Property="BorderThickness" Value="2" />
+                                <Setter TargetName="Frame" Property="Padding" Value="3" />
+                                <Setter TargetName="Time" Property="Foreground" Value="{StaticResource AccentBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -82,11 +88,15 @@
                     <Button DockPanel.Dock="Right" Content="_Open Folder" Click="OpenFolder_Click" Style="{StaticResource GhostButton}" MinHeight="26" Padding="8,0" />
                     <TextBlock Text="RECENT CAPTURES" Style="{StaticResource GroupLabel}" />
                 </DockPanel>
-                <ItemsControl x:Name="Recent" Focusable="False">
-                    <ItemsControl.ItemsPanel>
+                <ListBox x:Name="Recent" SelectionMode="Single" KeyDown="Recent_KeyDown" ItemContainerStyle="{StaticResource Thumb}"
+                         AutomationProperties.Name="Recent Captures" FocusVisualStyle="{x:Null}">
+                    <ListBox.Template>
+                        <ControlTemplate TargetType="ListBox"><ItemsPresenter /></ControlTemplate>
+                    </ListBox.Template>
+                    <ListBox.ItemsPanel>
                         <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
+                    </ListBox.ItemsPanel>
+                </ListBox>
                 <TextBlock x:Name="NoRecent" Margin="0,8,12,20" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"
                            Text="No captures in the Screenshot Folder yet. Saved and copied Captures show up here." />
             </StackPanel>
