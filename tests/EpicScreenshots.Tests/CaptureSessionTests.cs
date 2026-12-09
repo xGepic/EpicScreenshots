@@ -461,4 +461,31 @@ public class CaptureSessionTests
 
         Assert.Empty(view.Notes);
     }
+
+    // Instant Copy: Shift held on the Frozen Screen.
+    [Fact]
+    public void Shift_click_on_a_Window_Area_copies_it_without_opening_the_Editor()
+    {
+        grabber.Areas.Add(Browser);
+        session.HotkeyPressed();
+        session.SelectArea(0, new DipPoint(400, 300), instantCopy: true);
+
+        AssertCropOf(Assert.Single(clipboard.Images), monitor: 0, left: 100, top: 170, width: 800, height: 480);
+        Assert.Equal(0, view.EditorOpens);
+        Assert.False(view.FrozenScreensOpen);
+        Assert.Single(files.Files);                       // Copy's rules: the file too
+        Assert.Equal(["Copied 800 × 480"], view.Notes);
+    }
+
+    [Fact]
+    public void Shift_drag_copies_the_Region_without_opening_the_Editor_and_honors_Delete_After_Copy()
+    {
+        settings.Stored = settings.Stored with { DeleteAfterCopy = true };
+        session.HotkeyPressed();
+        session.SelectRegion(0, new DipPoint(100, 50), new DipPoint(400, 250), instantCopy: true);
+
+        AssertCropOf(Assert.Single(clipboard.Images), monitor: 0, left: 100, top: 50, width: 300, height: 200);
+        Assert.Equal(0, view.EditorOpens);
+        Assert.Empty(files.Files);
+    }
 }

@@ -193,6 +193,8 @@ public partial class MainWindow : Window
         (string[] Caps, string Does)[] rows =
         [
             ([captureHotkey], "Start a Capture, or a Retake while the Editor is open"),
+            (["Shift"], "Hold while clicking, dragging or pressing Enter: Copy right away, no Editor"),
+            (["Enter"], "Capture the outlined window or page"),
             (["Esc"], "Cancel the Region; during a Retake, back to the old Capture"),
             (["Del"], "Delete the selected Annotation or Recent Capture"),
             (["Ctrl+Z"], "Undo"),

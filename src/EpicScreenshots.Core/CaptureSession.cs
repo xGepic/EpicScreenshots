@@ -58,10 +58,11 @@ public sealed class CaptureSession(
     }
 
     /// A finished drag on one monitor's Frozen Screen, in DIPs relative to that monitor.
-    public void SelectRegion(int monitorIndex, DipPoint start, DipPoint end)
+    /// With instantCopy (Shift held) it is Copied right away, without the Editor.
+    public void SelectRegion(int monitorIndex, DipPoint start, DipPoint end, bool instantCopy = false)
     {
         if (frozen == null) return;
-        Capture(frozen[monitorIndex], Region.FromDrag(frozen[monitorIndex], start, end));
+        Capture(frozen[monitorIndex], Region.FromDrag(frozen[monitorIndex], start, end), instantCopy);
     }
 
     /// The Window Area at a point on one monitor's Frozen Screen (for the outline), in that monitor's pixels.
@@ -69,13 +70,13 @@ public sealed class CaptureSession(
         frozen == null ? null : Region.AreaAt(frozen[monitorIndex], areas, p);
 
     /// A click or Enter on a Frozen Screen: captures the Window Area at p.
-    public void SelectArea(int monitorIndex, DipPoint p)
+    public void SelectArea(int monitorIndex, DipPoint p, bool instantCopy = false)
     {
         if (frozen == null || AreaAt(monitorIndex, p) is not { } area) return;
-        Capture(frozen[monitorIndex], area);
+        Capture(frozen[monitorIndex], area, instantCopy);
     }
 
-    void Capture(MonitorShot monitor, PixelRect region)
+    void Capture(MonitorShot monitor, PixelRect region, bool instantCopy)
     {
         if (region.IsEmpty) return;
         capture = monitor.Pixels.Crop(region);
@@ -83,6 +84,7 @@ public sealed class CaptureSession(
         textEdit = null;
         frozen = null;
         view.CloseFrozenScreens();
+        if (instantCopy) { Copy(); return; } // Instant Copy: Copy's rules, no Editor
         view.ShowEditor(capture);
         Changed();
     }

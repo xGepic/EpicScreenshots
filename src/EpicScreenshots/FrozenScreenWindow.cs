@@ -11,12 +11,13 @@ namespace EpicScreenshots;
 
 /// One borderless topmost window per monitor showing its frozen pixels. Hovering outlines the Window Area
 /// under the crosshair; a click or Enter reports it, a drag reports the Region. Points are DIPs.
+/// Each report says whether Shift was held (Instant Copy).
 sealed class FrozenScreenWindow : Window
 {
     readonly MonitorShot shot;
-    readonly Action<DipPoint, DipPoint> regionDragged;
+    readonly Action<DipPoint, DipPoint, bool> regionDragged;
     readonly Func<DipPoint, PixelRect?> areaAt;
-    readonly Action<DipPoint> areaChosen;
+    readonly Action<DipPoint, bool> areaChosen;
     // Window Area outline: the action blue of the selection handles, on top of the dimmed rest.
     readonly Rectangle outline = new()
     {
@@ -32,8 +33,8 @@ sealed class FrozenScreenWindow : Window
     };
     Point? start;
 
-    public FrozenScreenWindow(MonitorShot shot, Action<DipPoint, DipPoint> regionDragged,
-        Func<DipPoint, PixelRect?> areaAt, Action<DipPoint> areaChosen, Action cancelled)
+    public FrozenScreenWindow(MonitorShot shot, Action<DipPoint, DipPoint, bool> regionDragged,
+        Func<DipPoint, PixelRect?> areaAt, Action<DipPoint, bool> areaChosen, Action cancelled)
     {
         this.shot = shot;
         this.regionDragged = regionDragged;
@@ -52,7 +53,7 @@ sealed class FrozenScreenWindow : Window
         KeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape) cancelled();
-            else if (e.Key == Key.Enter && start == null) areaChosen(Dip(Mouse.GetPosition(this)));
+            else if (e.Key == Key.Enter && start == null) areaChosen(Dip(Mouse.GetPosition(this)), Shift);
         };
         // Keys go to the monitor the mouse is on, so Enter takes the Window Area outlined there.
         MouseEnter += (_, _) => Activate();
@@ -84,6 +85,8 @@ sealed class FrozenScreenWindow : Window
         start = e.GetPosition(this);
         CaptureMouse();
     }
+
+    static bool Shift => (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
 
     // Less than this is a click on a Window Area, not a drag.
     static bool IsDrag(Point a, Point b) =>
@@ -133,7 +136,7 @@ sealed class FrozenScreenWindow : Window
         dim.Data = null;
         readout.Visibility = Visibility.Collapsed;
         var p = e.GetPosition(this);
-        if (IsDrag(s, p)) regionDragged(Dip(s), Dip(p));
-        else { areaChosen(Dip(s)); ShowArea(p); } // no Window Area there: the screens stay frozen, outline back
+        if (IsDrag(s, p)) regionDragged(Dip(s), Dip(p), Shift);
+        else { areaChosen(Dip(s), Shift); ShowArea(p); } // no Window Area there: the screens stay frozen, outline back
     }
 }
