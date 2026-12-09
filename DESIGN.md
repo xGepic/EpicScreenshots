@@ -242,6 +242,12 @@ A 140 by 79 px frame on the well with a 1 px seam border, 4 px radius and 4 px i
 - **Corners:** arm thickness 1 px up to 20 px, else 0.07s; inset 0.19s; arm length 0.27s.
 - **Center:** square of 0.30s (adjusted to center on whole pixels), action blue.
 
+### Number Badge
+An Annotation on the Capture, not chrome: a filled circle in the chosen preset color, diameter 1.5 × the size choice, the number bold Segoe UI centered in black or white (whichever contrasts). Its tool segment icon is a drawn circle with a "1" stroke. The style row shows COLOR and SIZE for it.
+
+### Finish Note
+After Copy, Save and Save As: an elevated-fill card with a 1 px seam and 6 px radius, a 2 px signal-blue check and the message in ink ("Copied 1040 × 600"), 12 px above the tray corner of the primary display. Lasts 1.5 s; never takes focus, ignores clicks, and is excluded from screen capture.
+
 ### Status Line (signature)
 A 28 px panel strip under a top seam, 12px mono, muted separators, figures in purple and the current tool in signal blue: `1040 × 600 px · 100% · 2 annotations · Highlight Box`. It is the Capture's live readout and updates on zoom.
 

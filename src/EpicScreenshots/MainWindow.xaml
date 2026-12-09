@@ -85,7 +85,8 @@
             </Border>
             <StackPanel Margin="20,18,8,8">
                 <TextBlock Text="RECENT CAPTURES" Style="{StaticResource GroupLabel}" Margin="0,0,0,14" />
-                <ListBox x:Name="Recent" SelectionMode="Single" KeyDown="Recent_KeyDown" ItemContainerStyle="{StaticResource Thumb}"
+                <ListBox x:Name="Recent" SelectionMode="Single" KeyDown="Recent_KeyDown"
+                         PreviewMouseLeftButtonDown="Recent_PreviewMouseDown" PreviewMouseMove="Recent_PreviewMouseMove" ItemContainerStyle="{StaticResource Thumb}"
                          AutomationProperties.Name="Recent Captures" FocusVisualStyle="{x:Null}">
                     <ListBox.Template>
                         <ControlTemplate TargetType="ListBox"><ItemsPresenter /></ControlTemplate>

@@ -95,6 +95,12 @@ public partial class MainWindow : Window
     /// Del: to the Recycle Bin (that is the undo, so no confirmation), then select the one that took its place.
     void Recent_KeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.C && Keyboard.Modifiers == ModifierKeys.Control && Recent.SelectedItem is ListBoxItem selected)
+        {
+            e.Handled = true;
+            CopyToClipboard((string)selected.DataContext);
+            return;
+        }
         if (e.Key != Key.Delete || Recent.SelectedItem is not ListBoxItem item) return;
         e.Handled = true;
         var index = Recent.SelectedIndex;
@@ -114,6 +120,49 @@ public partial class MainWindow : Window
         // Keep keyboard focus on the list so the next Del works right away.
         Recent.UpdateLayout();
         (Recent.ItemContainerGenerator.ContainerFromIndex(Recent.SelectedIndex) as ListBoxItem)?.Focus();
+    }
+
+    /// The image itself (for chats and documents) and the file (for Explorer), so any paste target gets something.
+    void CopyToClipboard(string path)
+    {
+        try
+        {
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.UriSource = new Uri(path);
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.EndInit();
+            var data = new DataObject();
+            data.SetImage(image);
+            data.SetFileDropList([path]);
+            Clipboard.SetDataObject(data, copy: true);
+        }
+        catch (Exception ex) when (ex is IOException or NotSupportedException or System.Runtime.InteropServices.ExternalException)
+        {
+            MessageBox.Show(this, $"{Path.GetFileName(path)} could not be copied: {ex.Message}", "EpicScreenshots",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            ShowRecent(settings.Load().ScreenshotFolder);
+        }
+    }
+
+    // Dragging a thumbnail out hands the file to whatever it is dropped on (a chat, an email, a folder).
+    Point? dragFrom;
+    ListBoxItem? dragItem;
+
+    void Recent_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        dragFrom = e.GetPosition(Recent);
+        dragItem = ItemsControl.ContainerFromElement(Recent, (DependencyObject)e.OriginalSource) as ListBoxItem;
+    }
+
+    void Recent_PreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed || dragFrom is not { } from || dragItem is not { } item) return;
+        var p = e.GetPosition(Recent);
+        if (Math.Abs(p.X - from.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(p.Y - from.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+        dragFrom = null;
+        var path = (string)item.DataContext;
+        if (File.Exists(path)) DragDrop.DoDragDrop(item, new DataObject(DataFormats.FileDrop, new[] { path }), DragDropEffects.Copy);
     }
 
     /// Decoded small and fully read, so the file isn't locked while it's shown.
@@ -148,7 +197,7 @@ public partial class MainWindow : Window
             (["Del"], "Delete the selected Annotation or Recent Capture"),
             (["Ctrl+Z"], "Undo"),
             (["Ctrl+Y"], "Redo"),
-            (["Ctrl+C"], "Copy and close the Editor"),
+            (["Ctrl+C"], "Copy and close the Editor, or copy the selected Recent Capture"),
             (["Double-click"], "Edit a Text Box"),
         ];
         foreach (var (caps, does) in rows)
