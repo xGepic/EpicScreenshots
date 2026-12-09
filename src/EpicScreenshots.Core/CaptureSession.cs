@@ -257,6 +257,24 @@ public sealed class CaptureSession(
         for (var n = 2; files.FileExists(path); n++)
             path = Path.Combine(folder, $"{name} ({n}).png");
         files.WritePng(path, output);
+        if (settings.Load().KeepTen) KeepNewest(folder, 10);
         return true;
+    }
+
+    // "2026-12-08_14-30-05.png" or "2026-12-08_14-30-05 (2).png": the names FileName() makes, and nothing else.
+    static readonly System.Text.RegularExpressions.Regex OwnName =
+        new(@"^(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2})(?: \((\d+)\))?\.png$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+    /// Keep 10: recycles all but the newest Captures EpicScreenshots named, oldest first. Other files stay.
+    void KeepNewest(string folder, int count)
+    {
+        var own = files.PngFiles(folder)
+            .Select(path => (path, m: OwnName.Match(Path.GetFileName(path))))
+            .Where(f => f.m.Success)
+            .OrderBy(f => f.m.Groups[1].Value, StringComparer.Ordinal)
+            .ThenBy(f => f.m.Groups[2].Success ? int.Parse(f.m.Groups[2].Value) : 1)
+            .Select(f => f.path)
+            .ToList();
+        foreach (var path in own.Take(own.Count - count)) files.Recycle(path);
     }
 }

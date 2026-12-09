@@ -104,6 +104,19 @@ sealed class PngFileStore : IFileStore
         using var stream = File.Create(path);
         encoder.Save(stream);
     }
+
+    public IReadOnlyList<string> PngFiles(string folder) => Directory.GetFiles(folder, "*.png");
+
+    // Keep 10 runs after the new file is safe, so a file that can't be recycled now (open elsewhere) just waits for the next save.
+    public void Recycle(string path)
+    {
+        try
+        {
+            Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(path,
+                Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or OperationCanceledException) { }
+    }
 }
 
 sealed class DialogPickers : IPickers

@@ -35,6 +35,8 @@ public sealed record Settings
     public string? ScreenshotFolder { get; init; }
     public Hotkey CaptureHotkey { get; init; } = new();
     public bool DeleteAfterCopy { get; init; }
+    /// Keep 10: after each Capture saved to the Screenshot Folder, recycle all but the newest 10 Captures there.
+    public bool KeepTen { get; init; }
     /// Tool Settings: the last style chosen per Annotation kind. Missing kinds use ToolStyle's defaults.
     public IReadOnlyDictionary<AnnotationKind, ToolStyle>? ToolSettings { get; init; }
 }

@@ -59,6 +59,11 @@ class FakeFileStore : IFileStore
     public bool DirectoryExists(string path) => Folders.Contains(path);
     public bool FileExists(string path) => Files.ContainsKey(path);
     public void WritePng(string path, RawBitmap image) => Files[path] = image;
+    public List<string> Recycled { get; } = [];
+    public IReadOnlyList<string> PngFiles(string folder) => Files.Keys
+        .Where(p => string.Equals(Path.GetDirectoryName(p), folder, StringComparison.OrdinalIgnoreCase) && p.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+        .ToList();
+    public void Recycle(string path) { Files.Remove(path); Recycled.Add(path); }
 }
 
 class FakeSettingsStore : ISettingsStore

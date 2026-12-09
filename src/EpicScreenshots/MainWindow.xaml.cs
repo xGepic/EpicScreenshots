@@ -53,6 +53,7 @@ public partial class MainWindow : Window
         Folder.ToolTip = s.ScreenshotFolder;
         Hotkey.Text = CaptureHotkey.Describe(s.CaptureHotkey);
         DeleteAfterCopy.IsChecked = s.DeleteAfterCopy;
+        KeepTen.IsChecked = s.KeepTen;
         HotkeyCap.Text = CaptureHotkey.Describe(s.CaptureHotkey);
         ShowKeys(CaptureHotkey.Describe(s.CaptureHotkey));
         ShowRecent(s.ScreenshotFolder);
@@ -173,6 +174,9 @@ public partial class MainWindow : Window
         settings.Save(settings.Load() with { ScreenshotFolder = dialog.FolderName });
         Load();
     }
+
+    void KeepTen_Click(object sender, RoutedEventArgs e) =>
+        settings.Save(settings.Load() with { KeepTen = KeepTen.IsChecked == true });
 
     void DeleteAfterCopy_Click(object sender, RoutedEventArgs e) =>
         settings.Save(settings.Load() with { DeleteAfterCopy = DeleteAfterCopy.IsChecked == true });

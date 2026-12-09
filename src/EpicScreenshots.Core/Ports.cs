@@ -19,6 +19,10 @@ public interface IFileStore
     bool DirectoryExists(string path);
     bool FileExists(string path);
     void WritePng(string path, RawBitmap image);
+    /// Full paths of the .png files directly in a folder.
+    IReadOnlyList<string> PngFiles(string folder);
+    /// Moves a file to the Recycle Bin.
+    void Recycle(string path);
 }
 
 public interface ISettingsStore

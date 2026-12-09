@@ -23,7 +23,7 @@ Built from [spec.md](spec.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.md).
 | 17 | Drag and copy Recent Captures                   | 15             | [ ]  |
 | 18 | Number Badge                                    | 07             | [ ]  |
 | 19 | Finish note                                     | 03             | [ ]  |
-| 20 | Keep 10                                         | 14             | [ ]  |
+| 20 | Keep 10                                         | 14             | [x]  |
 
 ---
 

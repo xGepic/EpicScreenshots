@@ -378,4 +378,61 @@ public class CaptureSessionTests
         session.SelectRegion(0, new DipPoint(10, 10), new DipPoint(60, 40)); // still frozen: a drag still works
         Assert.True(view.EditorVisible);
     }
+
+    // Keep 10. The clock stands still, so the Captures are "…14-30-05.png", "… (2).png", "… (3).png" and so on.
+    void CopyCaptures(int count)
+    {
+        for (var i = 0; i < count; i++) { CaptureOnPrimary(); session.Copy(); }
+    }
+
+    static readonly RawBitmap Tiny = new(1, 1, new byte[4]);
+
+    [Fact]
+    public void With_Keep_10_on_the_11th_Capture_sends_the_oldest_to_the_Recycle_Bin()
+    {
+        settings.Stored = settings.Stored with { KeepTen = true };
+        CopyCaptures(11);
+
+        Assert.Equal([@"C:\Shots\2026-12-08_14-30-05.png"], files.Recycled);
+        Assert.Equal(10, files.Files.Count);
+        Assert.Contains(@"C:\Shots\2026-12-08_14-30-05 (11).png", files.Files.Keys);
+    }
+
+    [Fact]
+    public void Keep_10_never_touches_files_EpicScreenshots_did_not_name()
+    {
+        files.Files[@"C:\Shots\holiday.png"] = Tiny;
+        files.Files[@"C:\Shots\2020-01-01 notes.png"] = Tiny;
+        settings.Stored = settings.Stored with { KeepTen = true };
+        CopyCaptures(12);
+
+        Assert.Equal(2, files.Recycled.Count);
+        Assert.Contains(@"C:\Shots\holiday.png", files.Files.Keys);
+        Assert.Contains(@"C:\Shots\2020-01-01 notes.png", files.Files.Keys);
+    }
+
+    [Fact]
+    public void Keep_10_is_off_on_first_start()
+    {
+        CopyCaptures(11);
+
+        Assert.Empty(files.Recycled);
+        Assert.Equal(11, files.Files.Count);
+    }
+
+    [Fact]
+    public void Keep_10_prunes_after_Save_but_not_after_Save_As()
+    {
+        CopyCaptures(11);                               // with Keep 10 still off
+        settings.Stored = settings.Stored with { KeepTen = true };
+
+        CaptureOnPrimary();
+        pickers.SaveFileAnswers.Enqueue(@"C:\Shots\special.png");
+        session.SaveAs();
+        Assert.Empty(files.Recycled);
+
+        CaptureOnPrimary();
+        session.Save();                                 // 12 own Captures now: the two oldest go
+        Assert.Equal([@"C:\Shots\2026-12-08_14-30-05.png", @"C:\Shots\2026-12-08_14-30-05 (2).png"], files.Recycled);
+    }
 }

@@ -122,6 +122,10 @@
 
                     <CheckBox x:Name="DeleteAfterCopy" Margin="0,18,0,0" Click="DeleteAfterCopy_Click"
                               Content="_Delete After Copy (Copy leaves no file)" />
+                    <CheckBox x:Name="KeepTen" Margin="0,12,0,0" Click="KeepTen_Click"
+                              Content="_Keep only the newest 10 Captures" />
+                    <TextBlock Text="Older ones go to the Recycle Bin. Other files in the folder are never touched." Margin="0,6,0,0"
+                               TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource MutedBrush}" />
                 </StackPanel>
 
                 <Border BorderBrush="{StaticResource SeamBrush}" BorderThickness="0,1,0,0" Padding="20,18,20,20">
