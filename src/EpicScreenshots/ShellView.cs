@@ -18,6 +18,8 @@ sealed class ShellView(WpfRenderer renderer) : ISessionView
             var index = i;
             frozen.Add(new FrozenScreenWindow(shots[i],
                 (start, end) => Session.SelectRegion(index, start, end),
+                p => Session.AreaAt(index, p),
+                p => Session.SelectArea(index, p),
                 () => Session.CancelRegion()));
         }
         frozen.ForEach(w => w.Show());

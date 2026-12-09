@@ -99,6 +99,13 @@ EpicScreenshots is a small Windows tray app with a Main Window that opens when I
 68. As a user, I want the app to have its own icon in the tray, the taskbar, its windows and the exe, so that I can recognise it.
 69. As a user, I want Del to move the selected Recent Capture from the Screenshot Folder to the Recycle Bin, with the next one selected, so that I can clean up old screenshots without leaving the app, and undo a mistake from the Recycle Bin.
 
+### Window Areas
+70. As a user, I want the Window Area under the crosshair outlined while I hover over the Frozen Screen, so that I can see what a click would capture (for example only the web page, without the browser's tabs, address bar and bookmarks).
+71. As a user, I want a click (without dragging) to capture the outlined Window Area, so that I can capture a window or a web page without dragging precisely.
+72. As a user, I want Enter to capture the outlined Window Area too, so that I can capture it from the keyboard.
+73. As a user, I want dragging to keep selecting a Region by hand, so that I can still capture exactly what I want.
+74. As a user, I want the Window Area to be the smallest window part under the cursor in the topmost window there, clipped to that monitor, so that the outline matches what I see.
+
 ## Implementation Decisions
 
 - **Platform and stack:** Windows only, C# with WPF on .NET 10 (LTS), shipped as a single exe. See ADR 0001 for why not WinUI 3.
@@ -112,6 +119,7 @@ EpicScreenshots is a small Windows tray app with a Main Window that opens when I
 - **First start:** with no Screenshot Folder set, a folder picker opens. Cancelling exits the app.
 - **Hotkey:** registered with Win32 `RegisterHotKey`, default Print Screen. A failed registration produces a visible warning. A failed change in Settings keeps the previous hotkey.
 - **Frozen Screen:** all monitors are grabbed at the moment of the hotkey, before any window appears.
+- **Window Areas:** recorded together with the Frozen Screen, through the screen grabber port: every visible, uncloaked, non-click-through top-level window in z-order (topmost first) with the rectangles of its visible child windows, in physical pixels. On hover the Frozen Screen outlines the smallest child rectangle under the cursor in the topmost window there (or the whole window), clipped to the monitor. A click that moves less than the system drag distance, or Enter, captures it; a longer drag selects a Region as before. No mouse-wheel stepping. Browsers that put the page in its own child window (Chrome, Edge) give the page alone; others give the whole window.
 - **Editor placement:** always the Windows primary display.
 - **Finishing actions:** Copy, Save and Save As all close the Editor. X is a Discard. Copy writes a file unless Delete After Copy is on. Save never touches the clipboard.
 - **Files:** PNG only, named by date and time down to the second.
@@ -126,7 +134,7 @@ EpicScreenshots is a small Windows tray app with a Main Window that opens when I
 - **Exception: the JSON settings store** is tested directly against a temp file (defaults, round trip across a restart, corrupt file), because the Capture Session only ever sees a fake store.
 - **Fakes at the ports:** the screen grabber returns known bitmaps for several monitors, including mixed DPI scales. The clipboard, file store, settings store and pickers record calls and return scripted answers.
 - **Rendering is tested through Copy output:** for example, pixels at a Highlight Box's outline have its color, the area under a Blur Box no longer matches the source pixels, and the output size equals the Region's physical pixel size on a scaled monitor.
-- **Covered behaviors:** Region clamping and mixed-DPI output size; Copy with Delete After Copy on and off; Save without clipboard; Save As destination; Discard writes nothing; Retake and hotkey-during-Editor keep the old Capture until a new Region, with Esc restoring it; Annotation add, move, resize, restyle, delete and undo/redo; Tool Settings remembered across Captures and restarts; first start without a Screenshot Folder; a missing Screenshot Folder on Save.
+- **Covered behaviors:** Window Area choice (smallest part, topmost window wins, clipped to the monitor, mixed DPI); Region clamping and mixed-DPI output size; Copy with Delete After Copy on and off; Save without clipboard; Save As destination; Discard writes nothing; Retake and hotkey-during-Editor keep the old Capture until a new Region, with Esc restoring it; Annotation add, move, resize, restyle, delete and undo/redo; Tool Settings remembered across Captures and restarts; first start without a Screenshot Folder; a missing Screenshot Folder on Save.
 - **Not automated (manual check):** hotkey registration, tray icon and menu, single-instance guard, Frozen Screen windows, the Main Window (hiding before a Capture, Recent Captures), Editor and Main Window appearance, the app icon.
 - **Prior art:** none. This is a new repository, and these tests set the pattern.
 
@@ -134,7 +142,7 @@ EpicScreenshots is a small Windows tray app with a Main Window that opens when I
 
 - macOS and Linux
 - Starting with Windows
-- Window snapping and a magnifier during Region selection
+- A magnifier during Region selection; detecting areas inside a window's content (only real child windows count as Window Areas)
 - Captures that cross monitors
 - Tool keyboard shortcuts (only Ctrl+Z, Ctrl+Y, Del, Ctrl+C, Esc)
 - Image formats other than PNG

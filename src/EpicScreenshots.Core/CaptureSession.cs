@@ -13,6 +13,7 @@ public sealed class CaptureSession(
     IRenderer renderer)
 {
     IReadOnlyList<MonitorShot>? frozen;
+    IReadOnlyList<WindowArea> areas = [];
     RawBitmap? capture;
     AnnotationModel annotations = new();
     AnnotationKind tool = AnnotationKind.HighlightBox;
@@ -46,6 +47,7 @@ public sealed class CaptureSession(
         if (frozen != null || prompting) return;
         if (capture != null) view.HideEditor();
         frozen = grabber.GrabAll();
+        areas = grabber.WindowAreas();
         view.ShowFrozenScreens(frozen);
     }
 
@@ -59,8 +61,22 @@ public sealed class CaptureSession(
     public void SelectRegion(int monitorIndex, DipPoint start, DipPoint end)
     {
         if (frozen == null) return;
-        var monitor = frozen[monitorIndex];
-        var region = Region.FromDrag(monitor, start, end);
+        Capture(frozen[monitorIndex], Region.FromDrag(frozen[monitorIndex], start, end));
+    }
+
+    /// The Window Area at a point on one monitor's Frozen Screen (for the outline), in that monitor's pixels.
+    public PixelRect? AreaAt(int monitorIndex, DipPoint p) =>
+        frozen == null ? null : Region.AreaAt(frozen[monitorIndex], areas, p);
+
+    /// A click or Enter on a Frozen Screen: captures the Window Area at p.
+    public void SelectArea(int monitorIndex, DipPoint p)
+    {
+        if (frozen == null || AreaAt(monitorIndex, p) is not { } area) return;
+        Capture(frozen[monitorIndex], area);
+    }
+
+    void Capture(MonitorShot monitor, PixelRect region)
+    {
         if (region.IsEmpty) return;
         capture = monitor.Pixels.Crop(region);
         annotations = new();

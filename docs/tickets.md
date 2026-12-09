@@ -19,6 +19,7 @@ Built from [spec.md](spec.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.md).
 | 13 | App icon (impeccable)                           | 12             | [x]  |
 | 14 | Main Window                                     | 12             | [x]  |
 | 15 | Select and delete Recent Captures               | 14             | [x]  |
+| 16 | Window Areas (click to capture a window or page) | 04             | [x]  |
 
 ---
 
@@ -235,4 +236,18 @@ Built from [spec.md](spec.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.md).
 - [ ] Del sends the selected file to the Recycle Bin; list refreshes; next one selected
 - [ ] A file that is already gone or locked shows a message and the list refreshes
 - [ ] Manual check of all three
+
+## 16: Window Areas (click to capture a window or web page)
+
+**What to build:** When the screens freeze, the app also records every visible window and its child windows. Hovering the Frozen Screen outlines the Window Area under the crosshair (the smallest child window in the topmost window there, clipped to the monitor). A click without dragging, or Enter, captures it. Dragging still selects a Region by hand.
+
+**Blocked by:** 04
+
+**Status:** ready-for-agent
+
+- [ ] Screen grabber port also returns Window Areas, recorded before any window appears
+- [ ] Capture Session: area under a point (smallest part, topmost window wins, clipped to the monitor, mixed DPI); click/Enter captures it
+- [ ] Frozen Screen: outline on hover; click under the drag distance or Enter captures; drag unchanged
+- [ ] Tests at the Capture Session for the area rules
+- [ ] Manual check: Chrome/Edge page area, a whole window, the taskbar, a second monitor
 

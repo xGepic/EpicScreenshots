@@ -34,6 +34,10 @@ class FakeScreenGrabber(params MonitorShot[] shots) : IScreenGrabber
     public Func<bool>? EditorVisible { get; set; }
     public List<bool> EditorVisibleAtGrab { get; } = [];
 
+    /// Topmost first, as the real grabber reports them.
+    public List<WindowArea> Areas { get; } = [];
+    public IReadOnlyList<WindowArea> WindowAreas() => Areas;
+
     public IReadOnlyList<MonitorShot> GrabAll()
     {
         Grabs++;

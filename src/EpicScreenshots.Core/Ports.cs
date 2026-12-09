@@ -4,6 +4,9 @@ namespace EpicScreenshots.Core;
 public interface IScreenGrabber
 {
     IReadOnlyList<MonitorShot> GrabAll();
+
+    /// The visible windows, topmost first, each with its visible child windows. Read right after GrabAll.
+    IReadOnlyList<WindowArea> WindowAreas();
 }
 
 public interface IClipboard

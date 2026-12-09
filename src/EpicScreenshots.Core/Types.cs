@@ -24,6 +24,9 @@ public readonly record struct DipPoint(double X, double Y);
 /// One monitor of the Frozen Screen. Bounds are physical pixels on the virtual desktop.
 public sealed record MonitorShot(PixelRect Bounds, double DpiScale, RawBitmap Pixels);
 
+/// A top-level window and its child windows (Parts), in physical pixels on the virtual desktop.
+public sealed record WindowArea(PixelRect Bounds, IReadOnlyList<PixelRect> Parts);
+
 /// A Win32 RegisterHotKey combination. Default: Print Screen, no modifiers.
 public sealed record Hotkey(uint Modifiers = 0, uint VirtualKey = 0x2C);
 
@@ -38,6 +41,19 @@ public sealed record Settings
 
 public static class Region
 {
+    /// The Window Area under a point on one monitor, in that monitor's physical pixels: the smallest part
+    /// under the point in the topmost window there (or the whole window), clipped to the monitor. Null if none.
+    public static PixelRect? AreaAt(MonitorShot monitor, IReadOnlyList<WindowArea> areas, DipPoint p)
+    {
+        var b = monitor.Bounds;
+        int x = b.X + (int)Math.Floor(p.X * monitor.DpiScale), y = b.Y + (int)Math.Floor(p.Y * monitor.DpiScale);
+        if (areas.FirstOrDefault(a => a.Bounds.Contains(x, y)) is not { } window) return null;
+        var area = window.Parts.Where(r => r.Contains(x, y)).OrderBy(r => (long)r.Width * r.Height).FirstOrDefault(window.Bounds);
+        int left = Math.Max(area.X, b.X), top = Math.Max(area.Y, b.Y);
+        int right = Math.Min(area.X + area.Width, b.X + b.Width), bottom = Math.Min(area.Y + area.Height, b.Y + b.Height);
+        return right <= left || bottom <= top ? null : new PixelRect(left - b.X, top - b.Y, right - left, bottom - top);
+    }
+
     /// The Region a drag on one monitor's Frozen Screen selects, in that monitor's physical pixels.
     /// The end point is clamped to the monitor, so a Region never crosses screens.
     public static PixelRect FromDrag(MonitorShot monitor, DipPoint start, DipPoint end)

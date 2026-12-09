@@ -325,4 +325,57 @@ public class CaptureSessionTests
         Assert.True(session.Start());
         Assert.Equal(0, pickers.FolderPrompts);
     }
+
+    // A browser on the primary monitor: the window, and its page area below tabs, address bar and bookmarks.
+    static readonly WindowArea Browser = new(new PixelRect(100, 50, 800, 600),
+        [new PixelRect(100, 50, 800, 120), new PixelRect(100, 170, 800, 480)]);
+
+    [Fact]
+    public void Clicking_a_Window_Area_captures_the_smallest_window_part_under_the_cursor()
+    {
+        grabber.Areas.Add(Browser);
+        session.HotkeyPressed();
+        session.SelectArea(0, new DipPoint(400, 300));
+        session.Copy();
+
+        AssertCropOf(Assert.Single(clipboard.Images), monitor: 0, left: 100, top: 170, width: 800, height: 480);
+    }
+
+    [Fact]
+    public void The_topmost_window_wins_over_a_smaller_window_behind_it()
+    {
+        grabber.Areas.Add(new WindowArea(new PixelRect(0, 0, 1000, 800), []));   // on top, no parts
+        grabber.Areas.Add(Browser);                                          // behind it
+        session.HotkeyPressed();
+        session.SelectArea(0, new DipPoint(400, 300));
+        session.Copy();
+
+        AssertCropOf(Assert.Single(clipboard.Images), monitor: 0, left: 0, top: 0, width: 1000, height: 800);
+    }
+
+    [Fact]
+    public void A_Window_Area_on_a_scaled_monitor_is_clipped_to_that_monitor()
+    {
+        // A window hanging off the left edge of the 150% monitor (starts at x 1920 on the virtual desktop).
+        grabber.Areas.Add(new WindowArea(new PixelRect(1720, 100, 700, 400), []));
+        session.HotkeyPressed();
+        Assert.Equal(new PixelRect(0, 100, 500, 400), session.AreaAt(1, new DipPoint(100, 100))); // 150 px, 150 px
+        session.SelectArea(1, new DipPoint(100, 100));
+        session.Copy();
+
+        AssertCropOf(Assert.Single(clipboard.Images), monitor: 1, left: 0, top: 100, width: 500, height: 400);
+    }
+
+    [Fact]
+    public void Clicking_where_there_is_no_Window_Area_captures_nothing_and_keeps_the_screens_frozen()
+    {
+        grabber.Areas.Add(Browser);
+        session.HotkeyPressed();
+        Assert.Null(session.AreaAt(0, new DipPoint(1500, 900)));
+        session.SelectArea(0, new DipPoint(1500, 900));
+
+        Assert.False(view.EditorVisible);
+        session.SelectRegion(0, new DipPoint(10, 10), new DipPoint(60, 40)); // still frozen: a drag still works
+        Assert.True(view.EditorVisible);
+    }
 }

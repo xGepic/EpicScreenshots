@@ -18,6 +18,10 @@ _Avoid_: Overlay, live view
 The rectangle the user drags on the Frozen Screen. Always lies within a single monitor.
 _Avoid_: Area, selection, crop
 
+**Window Area**:
+A window, or one of its child windows (such as a browser's page area), recorded at the hotkey press. Hovering outlines the one under the crosshair; a click or Enter captures it as the Region.
+_Avoid_: Snap, auto-detect, element
+
 **Capture**:
 The image cut from the Frozen Screen by a Region, together with any Annotations added to it.
 _Avoid_: Screenshot (when meaning the in-app object), snip, image
