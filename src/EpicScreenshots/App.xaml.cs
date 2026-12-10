@@ -16,8 +16,16 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        var showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, "EpicScreenshots.ShowMainWindow");
         singleInstance = new Mutex(true, "EpicScreenshots.SingleInstance", out var first);
-        if (!first) { Shutdown(); return; }
+        if (!first)
+        {
+            // A second launch (e.g. the desktop icon while the app sits in the tray) brings up the running one's Main Window.
+            Native.AllowSetForegroundWindow(Native.ASFW_ANY);
+            showSignal.Set();
+            Shutdown();
+            return;
+        }
 
         // A failed write (disk full, no permission) must not kill the app and the open Capture with it.
         DispatcherUnhandledException += (_, args) =>
@@ -46,7 +54,9 @@ public partial class App : Application
             Icon = TrayIcon(), Text = "EpicScreenshots", Visible = true, ContextMenuStrip = menu,
         };
         tray.MouseClick += (_, args) => { if (args.Button == WinForms.MouseButtons.Left) ShowMainWindow(); };
-        ShowMainWindow();
+        // The auto-start shortcut passes --tray: start quietly in the tray.
+        if (!e.Args.Contains("--tray", StringComparer.OrdinalIgnoreCase)) ShowMainWindow();
+        ThreadPool.RegisterWaitForSingleObject(showSignal, (_, _) => Dispatcher.InvokeAsync(ShowMainWindow), null, -1, false);
 
         var wanted = settings.Load().CaptureHotkey;
         if (!hotkey.Register(wanted))
