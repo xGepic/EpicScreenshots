@@ -19,9 +19,9 @@ public interface IFileStore
     bool DirectoryExists(string path);
     bool FileExists(string path);
     void WritePng(string path, RawBitmap image);
-    /// Full paths of the .png files directly in a folder.
-    IReadOnlyList<string> PngFiles(string folder);
-    /// Moves a file to the Recycle Bin.
+    /// Full paths and last-write times of the .png files directly in a folder.
+    IReadOnlyList<(string Path, DateTime Modified)> PngFiles(string folder);
+    /// Moves a file to the Recycle Bin. Throws IOException, UnauthorizedAccessException or OperationCanceledException when it can't.
     void Recycle(string path);
 }
 

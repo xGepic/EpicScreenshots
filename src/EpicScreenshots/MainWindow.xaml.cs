@@ -15,14 +15,16 @@ namespace EpicScreenshots;
 public partial class MainWindow : Window
 {
     readonly ISettingsStore settings;
+    readonly ScreenshotFolder folder;
     readonly CaptureHotkey hotkey;
     Core.Hotkey? pressed; // the combination typed into the hotkey field, not yet registered
 
     readonly Action capture;
 
-    internal MainWindow(ISettingsStore settings, CaptureHotkey hotkey, Action capture)
+    internal MainWindow(ISettingsStore settings, ScreenshotFolder folder, CaptureHotkey hotkey, Action capture)
     {
         this.settings = settings;
+        this.folder = folder;
         this.hotkey = hotkey;
         this.capture = capture;
         InitializeComponent();
@@ -56,7 +58,7 @@ public partial class MainWindow : Window
         KeepTen.IsChecked = s.KeepTen;
         HotkeyCap.Text = CaptureHotkey.Describe(s.CaptureHotkey);
         ShowKeys(CaptureHotkey.Describe(s.CaptureHotkey));
-        ShowRecent(s.ScreenshotFolder);
+        ShowRecent();
     }
 
     void Capture_Click(object sender, RoutedEventArgs e) => capture();
@@ -65,23 +67,22 @@ public partial class MainWindow : Window
 
     const int RecentCount = 12;
 
-    void ShowRecent(string? folder)
+    void ShowRecent()
     {
-        var files = Directory.Exists(folder)
-            ? new DirectoryInfo(folder).EnumerateFiles("*.png").OrderByDescending(f => f.LastWriteTime).Take(RecentCount).ToList()
-            : [];
-        Recent.ItemsSource = files.Select(Thumbnail).ToList();
+        var files = folder.Recent(RecentCount);
+        Recent.ItemsSource = files.Select(f => Thumbnail(f.Path, f.Modified)).ToList();
         NoRecent.Visibility = files.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    static ListBoxItem Thumbnail(FileInfo file)
+    static ListBoxItem Thumbnail(string path, DateTime modified)
     {
+        var name = Path.GetFileName(path);
         var item = new ListBoxItem
         {
-            Tag = file.LastWriteTime.ToString("g"), ToolTip = file.Name, DataContext = file.FullName,
-            Content = new Image { Source = Load(file.FullName) },
+            Tag = modified.ToString("g"), ToolTip = name, DataContext = path,
+            Content = new Image { Source = Load(path) },
         };
-        AutomationProperties.SetName(item, file.Name);
+        AutomationProperties.SetName(item, name);
         return item;
     }
 
@@ -89,7 +90,7 @@ public partial class MainWindow : Window
     {
         var path = (string)((ListBoxItem)sender).DataContext;
         if (File.Exists(path)) Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
-        else ShowRecent(settings.Load().ScreenshotFolder); // gone since the list was built
+        else ShowRecent(); // gone since the list was built
     }
 
     /// Del: to the Recycle Bin (that is the undo, so no confirmation), then select the one that took its place.
@@ -106,15 +107,14 @@ public partial class MainWindow : Window
         var index = Recent.SelectedIndex;
         try
         {
-            Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile((string)item.DataContext,
-                Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+            folder.Recycle((string)item.DataContext);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
         {
             MessageBox.Show(this, $"{Path.GetFileName((string)item.DataContext)} could not be deleted: {ex.Message}", "EpicScreenshots",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }
-        ShowRecent(settings.Load().ScreenshotFolder);
+        ShowRecent();
         if (Recent.Items.Count == 0) return;
         Recent.SelectedIndex = Math.Min(index, Recent.Items.Count - 1);
         // Keep keyboard focus on the list so the next Del works right away.
@@ -141,7 +141,7 @@ public partial class MainWindow : Window
         {
             MessageBox.Show(this, $"{Path.GetFileName(path)} could not be copied: {ex.Message}", "EpicScreenshots",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
-            ShowRecent(settings.Load().ScreenshotFolder);
+            ShowRecent();
         }
     }
 

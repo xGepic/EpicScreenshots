@@ -58,12 +58,22 @@ class FakeFileStore : IFileStore
     public Dictionary<string, RawBitmap> Files { get; } = new(StringComparer.OrdinalIgnoreCase);
     public bool DirectoryExists(string path) => Folders.Contains(path);
     public bool FileExists(string path) => Files.ContainsKey(path);
+    /// Last-write times; a file written without one counts as written at DateTime.MinValue.
+    public Dictionary<string, DateTime> Modified { get; } = new(StringComparer.OrdinalIgnoreCase);
     public void WritePng(string path, RawBitmap image) => Files[path] = image;
     public List<string> Recycled { get; } = [];
-    public IReadOnlyList<string> PngFiles(string folder) => Files.Keys
+    /// Recycling these throws, like a file open in another app.
+    public HashSet<string> Locked { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public IReadOnlyList<(string Path, DateTime Modified)> PngFiles(string folder) => Files.Keys
         .Where(p => string.Equals(Path.GetDirectoryName(p), folder, StringComparison.OrdinalIgnoreCase) && p.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+        .Select(p => (p, Modified.GetValueOrDefault(p)))
         .ToList();
-    public void Recycle(string path) { Files.Remove(path); Recycled.Add(path); }
+    public void Recycle(string path)
+    {
+        if (Locked.Contains(path)) throw new IOException($"{path} is in use.");
+        Files.Remove(path);
+        Recycled.Add(path);
+    }
 }
 
 class FakeSettingsStore : ISettingsStore

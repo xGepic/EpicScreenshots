@@ -12,6 +12,7 @@ public sealed class CaptureSession(
     TimeProvider clock,
     IRenderer renderer)
 {
+    readonly ScreenshotFolder screenshotFolder = new(files, settings, clock);
     IReadOnlyList<MonitorShot>? frozen;
     IReadOnlyList<WindowArea> areas = [];
     RawBitmap? capture;
@@ -238,7 +239,7 @@ public sealed class CaptureSession(
     public void SaveAs()
     {
         if (!Editing) return;
-        var path = Prompt(() => pickers.PickSaveFile(FileName() + ".png"));
+        var path = Prompt(() => pickers.PickSaveFile(screenshotFolder.FileName() + ".png"));
         if (path == null) return;
         var output = Output();
         files.WritePng(path, output);
@@ -258,40 +259,11 @@ public sealed class CaptureSession(
         if (note != null) view.ShowNote(note);
     }
 
-    string FileName() => clock.GetLocalNow().ToString("yyyy-MM-dd_HH-mm-ss");
-
     /// False when the folder is gone and the user cancelled choosing a new one.
     bool WriteToScreenshotFolder(RawBitmap output)
     {
-        var folder = settings.Load().ScreenshotFolder;
-        if (folder == null || !files.DirectoryExists(folder))
-        {
-            folder = AskForScreenshotFolder();
-            if (folder == null) return false;
-        }
-        var name = FileName();
-        var path = Path.Combine(folder, name + ".png");
-        for (var n = 2; files.FileExists(path); n++)
-            path = Path.Combine(folder, $"{name} ({n}).png");
-        files.WritePng(path, output);
-        if (settings.Load().KeepTen) KeepNewest(folder, 10);
+        if (!screenshotFolder.Exists && AskForScreenshotFolder() == null) return false;
+        screenshotFolder.Write(output);
         return true;
-    }
-
-    // "2026-12-08_14-30-05.png" or "2026-12-08_14-30-05 (2).png": the names FileName() makes, and nothing else.
-    static readonly System.Text.RegularExpressions.Regex OwnName =
-        new(@"^(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2})(?: \((\d+)\))?\.png$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-
-    /// Keep 10: recycles all but the newest Captures EpicScreenshots named, oldest first. Other files stay.
-    void KeepNewest(string folder, int count)
-    {
-        var own = files.PngFiles(folder)
-            .Select(path => (path, m: OwnName.Match(Path.GetFileName(path))))
-            .Where(f => f.m.Success)
-            .OrderBy(f => f.m.Groups[1].Value, StringComparer.Ordinal)
-            .ThenBy(f => f.m.Groups[2].Success ? int.Parse(f.m.Groups[2].Value) : 1)
-            .Select(f => f.path)
-            .ToList();
-        foreach (var path in own.Take(own.Count - count)) files.Recycle(path);
     }
 }

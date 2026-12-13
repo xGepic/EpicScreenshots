@@ -37,13 +37,14 @@ public partial class App : Application
         var renderer = new WpfRenderer();
         var view = new ShellView(renderer);
         var settings = new JsonSettingsStore(JsonSettingsStore.DefaultPath);
-        session = new CaptureSession(new GdiScreenGrabber(), new WpfClipboard(), new PngFileStore(),
+        var files = new PngFileStore();
+        session = new CaptureSession(new GdiScreenGrabber(), new WpfClipboard(), files,
             settings, new DialogPickers(), view, TimeProvider.System, renderer);
         view.Session = session;
         if (!session.Start()) { Shutdown(); return; }
 
         hotkey = new CaptureHotkey(StartCapture);
-        mainWindow = new MainWindow(settings, hotkey, StartCapture);
+        mainWindow = new MainWindow(settings, new ScreenshotFolder(files, settings, TimeProvider.System), hotkey, StartCapture);
         var menu = new WinForms.ContextMenuStrip();
         menu.Items.Add("Capture", null, (_, _) => StartCapture());
         menu.Items.Add("Open Screenshot Folder", null, (_, _) => OpenFolder(settings.Load().ScreenshotFolder));
