@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EpicScreenshots: eine Taste, ein Bereich, ein Bild</title>
+<meta name="description" content="EpicScreenshots ist ein kleines Screenshot-Tool für Windows: Taste drücken, Bereich ziehen, markieren, einfügen. EpicScreenshots is a small screenshot tool for Windows: press a key, drag a region, mark it up, paste.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="favicon.svg">
+<link rel="preload" href="fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script>try{document.documentElement.lang=localStorage.lang||(navigator.language.startsWith("de")?"de":"en")}catch(e){}</script>
+</head>
+<body>
+<svg width="0" height="0" class="sprite" aria-hidden="true">
+  <symbol id="i-box" viewBox="0 0 16 16"><path d="M2.5,3.5 H13.5 V12.5 H2.5 Z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M3,13 L13,3 M7,3 H13 V9"/></symbol>
+  <symbol id="i-text" viewBox="0 0 16 16"><path d="M3,3.5 H13 M8,3.5 V13 M6,13 H10"/></symbol>
+  <symbol id="i-number" viewBox="0 0 16 16"><path d="M8,1.75 A6.25,6.25 0 1 1 7.99,1.75 Z M6.75,6.25 L8.25,5 V11"/></symbol>
+  <symbol id="i-spotlight" viewBox="0 0 16 16"><path d="M1.5,2.5 H14.5 V13.5 H1.5 Z M5,6 H11 V10 H5 Z"/></symbol>
+  <symbol id="i-blur" viewBox="0 0 16 16"><path d="M2.5,3.5 H13.5 V12.5 H2.5 Z M5.5,10 L10,5.5 M8,10.5 L11,7.5 M5,7.5 L7.5,5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 16 16"><path d="M5.5,5.5 H13.5 V13.5 H5.5 Z M3.5,10.5 H2.5 V2.5 H10.5 V3.5"/></symbol>
+  <symbol id="i-key" viewBox="0 0 16 16"><path d="M1.5,4 H14.5 V12 H1.5 Z M5,8.5 H11"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 16 16"><path d="M8,1.5 V6 M8,10 V14.5 M1.5,8 H6 M10,8 H14.5"/></symbol>
+  <symbol id="i-lift" viewBox="0 0 16 16"><path d="M2.5,7 H9.5 V13.5 H2.5 Z M6.5,4.5 V2.5 H13.5 V9 H12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3,8.5 L6.5,12 L13,4.5"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#151A22"/><path d="M6,13 V6 H13 M19,6 H26 V13 M26,19 V26 H19 M13,26 H6 V19" fill="none" stroke="#79C0FF" stroke-width="2"/><rect x="11" y="11" width="10" height="10" fill="#1F6FEB"/></symbol>
+</svg>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="hud" aria-hidden="true"><i class="frame"></i><i class="cx"></i><i class="cy"></i><output class="size"></output></div>
+
+<header class="nav">
+  <a class="brand" href="#top"><svg aria-hidden="true"><use href="#i-mark"/></svg>EpicScreenshots</a>
+  <nav>
+    <a href="#top"><span lang="de">Aufnehmen</span><span lang="en">Capture</span></a>
+    <a href="#editor">Editor</a>
+    <a href="#einfuegen"><span lang="de">Einfügen</span><span lang="en">Paste</span></a>
+    <a href="#tasten"><span lang="de">Tasten</span><span lang="en">Keys</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Sprache / Language">
+    <button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button>
+  </div>
+  <a class="btn" data-link="replica" href="https://stefansimanek.at/demos/epicscreenshots-app"><span lang="de">Nachbau</span><span lang="en">Replica</span></a>
+</header>
+
+<main id="top">
+<section class="pin hero" data-pin="hero">
+  <div class="stage">
+    <div class="copy">
+      <h1><span lang="de">Eine Taste friert den Bildschirm ein.</span><span lang="en">One key freezes the screen.</span></h1>
+      <p class="lede">
+        <span lang="de">EpicScreenshots ist ein kleines Screenshot-Tool für Windows. Taste drücken, Bereich ziehen, markieren, einfügen. <i class="live">Scroll weiter und sieh zu.</i></span>
+        <span lang="en">EpicScreenshots is a small screenshot tool for Windows. Press a key, drag a region, mark it up, paste. <i class="live">Scroll on and watch.</i></span>
+      </p>
+      <ol class="steps" data-steps="hero">
+        <li>
+          <svg aria-hidden="true"><use href="#i-key"/></svg>
+          <p><b><span lang="de">Einfrieren</span><span lang="en">Freeze</span></b>
+            <span lang="de">Die Taste <kbd data-cap>Druck</kbd> hält alle Monitore an, so wie sie gerade sind, samt Tooltips, Menüs und Videos.</span>
+            <span lang="en">The <kbd data-cap>PrtSc</kbd> key stops every monitor as it is, tooltips, menus and videos included.</span></p>
+        </li>
+        <li>
+          <svg aria-hidden="true"><use href="#i-cross"/></svg>
+          <p><b><span lang="de">Bereich ziehen</span><span lang="en">Drag a region</span></b>
+            <span lang="de">Die Größe läuft mit, alles außerhalb wird dunkel. Ein Klick nimmt stattdessen das Fenster unter dem Fadenkreuz.</span>
+            <span lang="en">The size counts along and everything outside goes dark. A click takes the window under the crosshair instead.</span></p>
+        </li>
+        <li>
+          <svg aria-hidden="true"><use href="#i-lift"/></svg>
+          <p><b><span lang="de">Loslassen</span><span lang="en">Let go</span></b>
+            <span lang="de">Der Ausschnitt öffnet sich im Editor. Mit gedrückter Umschalttaste liegt er sofort in der Zwischenablage.</span>
+            <span lang="en">The capture opens in the editor. With Shift held, it goes straight to the clipboard.</span></p>
+        </li>
+      </ol>
+    </div>
+    <figure class="monitor">
+      <div class="screen" data-screen><canvas class="flat" width="1920" height="1080"></canvas></div>
+      <figcaption class="status" data-status="hero"></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="editor" class="pin editor" data-pin="editor">
+  <div class="stage">
+    <div class="app" data-tool="box">
+      <div class="row1" aria-hidden="true">
+        <div class="tools">
+          <span class="tool" data-tool="box"><svg><use href="#i-box"/></svg>Highlight Box</span>
+          <span class="tool" data-tool="arrow"><svg><use href="#i-arrow"/></svg>Arrow</span>
+          <span class="tool" data-tool="text"><svg><use href="#i-text"/></svg>Text Box</span>
+          <span class="tool" data-tool="number"><svg><use href="#i-number"/></svg>Number</span>
+          <span class="tool" data-tool="spotlight"><svg><use href="#i-spotlight"/></svg>Spotlight</span>
+          <span class="tool" data-tool="blur"><svg><use href="#i-blur"/></svg>Blur Box</span>
+        </div>
+        <div class="actions"><span>Retake</span><span>Save As…</span><span>Save</span><span class="primary" data-copy>Copy</span></div>
+      </div>
+      <div class="row2" aria-hidden="true">
+        <span class="grp" data-for="box arrow text number"><b>Color</b><i class="sw on" style="--c:#e53935"></i><i class="sw" style="--c:#fb8c00"></i><i class="sw" style="--c:#fdd835"></i><i class="sw" style="--c:#43a047"></i><i class="sw" style="--c:#1e88e5"></i><i class="sw" style="--c:#000"></i><i class="sw" style="--c:#fff"></i></span>
+        <span class="grp" data-for="box arrow"><b>Thickness</b><span class="seg"><i style="--t:1px"></i><i class="on" style="--t:2px"></i><i style="--t:3px"></i><i style="--t:4px"></i><i style="--t:6px"></i></span></span>
+        <span class="grp" data-for="text number"><b data-for="text">Font size</b><b data-for="number">Size</b><span class="seg fig"><i>14</i><i>18</i><i class="on">24</i><i>32</i><i>48</i></span></span>
+        <span class="grp" data-for="box"><i class="switch"></i>Fill</span>
+        <span class="grp" data-for="box"><i class="switch"></i>Rounded corners</span>
+        <span class="grp" data-for="text"><i class="switch"></i>Background</span>
+        <span class="grp none" data-for="spotlight">Spotlight has no settings: everything outside it is dimmed.</span>
+        <span class="grp none" data-for="blur">Blur Box has no settings: what is under it cannot be read.</span>
+      </div>
+      <div class="well"><div class="shot" data-slot data-fit=".86" data-rx="-.07" data-ry=".12" data-lift="30"><canvas class="flat" data-shot></canvas></div></div>
+      <p class="status" data-status="editor" aria-hidden="true"></p>
+    </div>
+    <div class="copy">
+      <h2><span lang="de">Sechs Werkzeuge, mit denen du zeigst, was du meinst.</span><span lang="en">Six tools to show what you mean.</span></h2>
+      <ol class="steps" data-steps="editor">
+        <li><svg aria-hidden="true"><use href="#i-box"/></svg><p><b>Highlight Box</b>
+          <span lang="de">Ein Rahmen um das, worum es geht. Farbe und Stärke merkt sich die App.</span>
+          <span lang="en">A frame around what matters. The app remembers color and thickness.</span></p></li>
+        <li><svg aria-hidden="true"><use href="#i-arrow"/></svg><p><b>Arrow</b>
+          <span lang="de">Ein Pfeil auf die Stelle, die gemeint ist.</span>
+          <span lang="en">An arrow at the spot you mean.</span></p></li>
+        <li><svg aria-hidden="true"><use href="#i-text"/></svg><p><b>Text Box</b>
+          <span lang="de">Ein Satz dazu, direkt im Bild.</span>
+          <span lang="en">A sentence about it, right on the picture.</span></p></li>
+        <li><svg aria-hidden="true"><use href="#i-number"/></svg><p><b>Number</b>
+          <span lang="de">Nummern für Schritte. Jeder Klick zählt eins weiter.</span>
+          <span lang="en">Numbers for steps. Each click counts one up.</span></p></li>
+        <li><svg aria-hidden="true"><use href="#i-spotlight"/></svg><p><b>Spotlight</b>
+          <span lang="de">Dunkelt alles außerhalb ab, damit der Blick dort landet.</span>
+          <span lang="en">Dims everything outside it, so the eye lands inside.</span></p></li>
+        <li><svg aria-hidden="true"><use href="#i-blur"/></svg><p><b>Blur Box</b>
+          <span lang="de">Macht E-Mail-Adressen und Kontodaten unlesbar. Die Stärke ist fest eingestellt und reicht immer.</span>
+          <span lang="en">Makes email addresses and bank details unreadable. Its strength is fixed and always enough.</span></p></li>
+        <li><svg aria-hidden="true"><use href="#i-copy"/></svg><p><b>Copy</b>
+          <span lang="de">Ein Klick oder <kbd>Strg</kbd> <kbd>C</kbd>: Das Bild liegt in der Zwischenablage, der Editor ist zu.</span>
+          <span lang="en">One click or <kbd>Ctrl</kbd> <kbd>C</kbd>: the picture is on the clipboard and the editor is closed.</span></p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="einfuegen" class="sec paste">
+  <div class="copy">
+    <h2><span lang="de">Einfügen, fertig.</span><span lang="en">Paste, done.</span></h2>
+    <p>
+      <span lang="de">Copy legt das markierte Bild in die Zwischenablage. Eine kurze Notiz neben der Taskleiste bestätigt es, bevor du einfügst.</span>
+      <span lang="en">Copy puts the marked-up picture on the clipboard. A short note by the taskbar confirms it before you paste.</span>
+    </p>
+    <ul>
+      <li><span lang="de">Jede Aufnahme liegt zusätzlich als PNG im Screenshot-Ordner, benannt nach Datum und Uhrzeit.</span><span lang="en">Each capture is also saved as a PNG in the Screenshot Folder, named by date and time.</span></li>
+      <li><span lang="de">Mit <b>Delete After Copy</b> bleibt nach dem Kopieren keine Datei zurück.</span><span lang="en">With <b>Delete After Copy</b>, copying leaves no file behind.</span></li>
+      <li><span lang="de"><b>Keep 10</b> behält die zehn neuesten Aufnahmen und schiebt ältere in den Papierkorb.</span><span lang="en"><b>Keep 10</b> keeps the newest ten captures and moves older ones to the Recycle Bin.</span></li>
+    </ul>
+  </div>
+  <figure class="chat">
+    <figcaption><b>Lena</b><span lang="de">Buchhaltung</span><span lang="en">Accounting</span></figcaption>
+    <p class="them"><span lang="de">Bei welcher Bestellung fehlt die Zahlung?</span><span lang="en">Which order is missing its payment?</span></p>
+    <p class="me"><span lang="de">Bei 1042. Moment, ich zeig’s dir.</span><span lang="en">Order 1042. One moment, I’ll show you.</span></p>
+    <div class="me pic"><div class="shot" data-slot data-rx="0" data-ry="0" data-lift="0" data-thin><canvas class="flat" data-shot></canvas></div></div>
+    <p class="them"><span lang="de">Ah, seit 3 Tagen fällig. Ich schicke die Erinnerung.</span><span lang="en">Ah, three days overdue. I’ll send the reminder.</span></p>
+    <p class="note"><svg aria-hidden="true"><use href="#i-check"/></svg>Copied <b>1040 × 600</b></p>
+  </figure>
+</section>
+
+<section id="tasten" class="sec keys">
+  <div class="copy">
+    <h2><span lang="de">Klein mit Absicht.</span><span lang="en">Small on purpose.</span></h2>
+    <p>
+      <span lang="de">EpicScreenshots ist eine einzige exe, die im Infobereich der Taskleiste wartet. Upload, Verlauf und Videoaufnahme lässt es mit Absicht weg. Die ganze Bedienung passt in eine Liste von Tasten.</span>
+      <span lang="en">EpicScreenshots is a single exe that waits in the system tray. It leaves out uploads, history and video recording on purpose. Everything it does fits in one list of keys.</span>
+    </p>
+  </div>
+  <dl>
+    <div><dt><kbd><span lang="de">Druck</span><span lang="en">PrtSc</span></kbd></dt><dd><span lang="de">Bildschirm einfrieren. Die Taste lässt sich ändern.</span><span lang="en">Freeze the screen. The key can be changed.</span></dd></div>
+    <div><dt><kbd><span lang="de">Klick</span><span lang="en">Click</span></kbd> <kbd>Enter</kbd></dt><dd><span lang="de">Das Fenster unter dem Fadenkreuz aufnehmen.</span><span lang="en">Capture the window under the crosshair.</span></dd></div>
+    <div><dt><kbd><span lang="de">Umschalt</span><span lang="en">Shift</span></kbd></dt><dd><span lang="de">Beim Loslassen gedrückt: sofort kopieren, ohne Editor.</span><span lang="en">Held when you let go: copy at once, without the editor.</span></dd></div>
+    <div><dt><kbd>Esc</kbd></dt><dd><span lang="de">Abbrechen, ohne dass eine Aufnahme entsteht.</span><span lang="en">Cancel without making a capture.</span></dd></div>
+    <div><dt><kbd><span lang="de">Strg</span><span lang="en">Ctrl</span></kbd> <kbd>C</kbd></dt><dd><span lang="de">Kopieren und den Editor schließen.</span><span lang="en">Copy and close the editor.</span></dd></div>
+    <div><dt><kbd><span lang="de">Strg</span><span lang="en">Ctrl</span></kbd> <kbd>Z</kbd> <kbd>Y</kbd></dt><dd><span lang="de">Rückgängig und wiederholen.</span><span lang="en">Undo and redo.</span></dd></div>
+    <div><dt><kbd><span lang="de">Entf</span><span lang="en">Del</span></kbd></dt><dd><span lang="de">Die gewählte Markierung löschen.</span><span lang="en">Delete the selected annotation.</span></dd></div>
+    <div><dt><kbd><span lang="de">Doppelklick</span><span lang="en">Double-click</span></kbd></dt><dd><span lang="de">Den Text einer Text Box ändern.</span><span lang="en">Edit the text of a Text Box.</span></dd></div>
+  </dl>
+</section>
+
+<section class="sec close">
+  <h2><span lang="de">Probier es im Browser aus.</span><span lang="en">Try it in the browser.</span></h2>
+  <p>
+    <span lang="de">Die App selbst läuft nur unter Windows. Ihr Kern ist für den Browser nachgebaut: Bereich ziehen, markieren, kopieren.</span>
+    <span lang="en">The app itself runs on Windows only. Its core is rebuilt for the browser: drag a region, mark it up, copy.</span>
+  </p>
+  <div class="cta">
+    <a class="btn primary" data-link="replica" href="https://stefansimanek.at/demos/epicscreenshots-app"><span lang="de">Nachbau öffnen</span><span lang="en">Open the replica</span></a>
+    <a class="btn" data-link="build" href="https://stefansimanek.at/de/side-projects/epicscreenshots"><span lang="de">Wie es gebaut ist</span><span lang="en">How it’s built</span></a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <b class="brand"><svg aria-hidden="true"><use href="#i-mark"/></svg>EpicScreenshots</b>
+  <p><span lang="de">Bildschirm, Bestellung und Chat auf dieser Seite sind erfunden.</span><span lang="en">The screen, the order and the chat on this page are invented.</span></p>
+  <nav>
+    <a data-legal href="https://stefansimanek.at/de/impressum"><span lang="de">Impressum</span><span lang="en">Legal notice</span></a>
+    <a data-legal href="https://stefansimanek.at/de/datenschutz"><span lang="de">Datenschutz</span><span lang="en">Privacy</span></a>
+  </nav>
+</footer>
+<script type="module" src="site.js"></script>
+</body>
+</html>

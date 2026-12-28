@@ -1,0 +1,1022 @@
+/* EpicScreenshots website. Colors, type and shapes follow the app's DESIGN.md: a graphite console, seams instead of shadows, and the Capture as the only bright thing. */
+@font-face {
+  font-family: "Mona Sans";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/mona-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Mona Sans";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/mona-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Cascadia Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/cascadia-mono-400-latin.woff2") format("woff2");
+}
+
+:root {
+  --ground: #0D1117;
+  --well: #0A0D12;
+  --panel: #151A22;
+  --elevated: #1B212B;
+  --pressed: #232A35;
+  --seam: #262C36;
+  --edge: #3A4250;
+  --ink: #E6EDF3;
+  --muted: #8B949E;
+  --signal: #79C0FF;
+  --tint: #16263A;
+  --active: #1C3A5E;
+  --action: #1F6FEB;
+  --action-hover: #388BFD;
+  --action-press: #1A5FCC;
+  --figure: #C678DD;
+  --sans: "Mona Sans", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --top: 0px;   /* what a host pins above the page; the portfolio's demo bar sets it */
+  --nav: 56px;
+  --pad: max(clamp(20px, 4vw, 64px), calc((100% - 1560px) / 2));
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--top) + var(--nav));
+  scrollbar-color: var(--edge) var(--ground);
+  background: var(--ground);
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+html[lang="de"] [lang="en"],
+html[lang="en"] [lang="de"],
+[hidden] {
+  display: none !important;
+}
+
+::selection {
+  background: var(--action);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--signal);
+  outline-offset: 3px;
+  border-radius: 5px;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: .2em;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-weight: 650;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.4rem, 4.3vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -.035em;
+}
+
+h2 {
+  font-size: clamp(1.75rem, 2.7vw, 2.6rem);
+  line-height: 1.08;
+  letter-spacing: -.03em;
+}
+
+p {
+  margin: 0;
+}
+
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sprite {
+  position: absolute;
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid var(--seam);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--elevated);
+  color: var(--ink);
+  font: 500 .8125rem/1.5 var(--sans);
+  white-space: nowrap;
+  transition: background .12s, border-color .12s;
+}
+
+kbd.down {
+  border-color: var(--signal);
+  background: var(--active);
+  color: var(--signal);
+}
+
+/* The 3D scene lies over the page and under the navigation; the crosshair lies over the scene. */
+#gl,
+#hud {
+  position: fixed;
+  z-index: 5;
+  display: none;
+  pointer-events: none;
+}
+
+#gl {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.gl #gl,
+.gl #hud.on {
+  display: block;
+}
+
+#hud {
+  z-index: 6;
+  overflow: hidden;
+}
+
+#hud i,
+#hud output {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+}
+
+#hud .frame {
+  left: var(--fx);
+  top: var(--fy);
+  width: var(--fw);
+  height: var(--fh);
+  box-sizing: border-box;
+  border: 2px solid var(--action-hover);
+}
+
+#hud .cx,
+#hud .cy {
+  width: 1px;
+  height: 27px;
+  margin: -13px 0 0;
+  background: #fff;
+  outline: 1px solid #0009;
+}
+
+#hud .cy {
+  width: 27px;
+  height: 1px;
+  margin: 0 0 0 -13px;
+}
+
+#hud .size {
+  margin: 14px 0 0 14px;
+  padding: 1px 7px;
+  border: 1px solid var(--seam);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--figure);
+  font: 12px/1.6 var(--mono);
+  white-space: nowrap;
+}
+
+/* Navigation */
+.nav {
+  position: sticky;
+  top: var(--top);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: var(--nav);
+  padding: 0 var(--pad);
+  border-bottom: 1px solid var(--seam);
+  background: var(--ground);
+  font-size: .9rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: -.01em;
+  text-decoration: none;
+}
+
+.brand svg {
+  width: 22px;
+  height: 22px;
+  stroke: none;
+}
+
+.nav nav {
+  display: flex;
+  gap: 24px;
+}
+
+.nav nav a,
+footer nav a {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color .15s;
+}
+
+.nav nav a:hover,
+footer nav a:hover {
+  color: var(--ink);
+}
+
+.lang {
+  display: flex;
+  padding: 2px;
+  border: 1px solid var(--seam);
+  border-radius: 6px;
+}
+
+.lang button {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font: 500 .8125rem var(--sans);
+  cursor: pointer;
+}
+
+.lang button:hover {
+  background: var(--elevated);
+}
+
+.lang button[aria-pressed="true"] {
+  border-color: var(--signal);
+  background: var(--tint);
+  color: var(--signal);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--seam);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .15s, border-color .15s;
+}
+
+.btn:hover {
+  border-color: var(--edge);
+  background: var(--elevated);
+}
+
+.btn:active {
+  background: var(--pressed);
+}
+
+.btn.primary {
+  border-color: var(--action);
+  background: var(--action);
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn.primary:hover {
+  border-color: var(--action-hover);
+  background: var(--action-hover);
+}
+
+.btn.primary:active {
+  border-color: var(--action-press);
+  background: var(--action-press);
+}
+
+/* The two scenes. With the 3D scene running they are tall and their stage stays in view while the visitor scrolls through them. */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 9fr);
+  gap: clamp(28px, 4vw, 80px);
+  align-items: center;
+  box-sizing: border-box;
+  padding: 72px var(--pad);
+}
+
+.editor .steps {
+  margin-top: 22px;
+}
+
+.editor .steps li {
+  padding-block: 9px;
+}
+
+.editor .stage {
+  grid-template-columns: minmax(0, 9fr) minmax(0, 5fr);
+  border-top: 1px solid var(--seam);
+}
+
+.gl .hero {
+  height: 360vh;
+}
+
+.gl .editor {
+  height: 540vh;
+}
+
+.gl .stage {
+  position: sticky;
+  top: calc(var(--top) + var(--nav));
+  height: calc(100vh - var(--nav));
+  padding-block: 24px;
+}
+
+/* the invitation to scroll and watch, only where something moves */
+.live {
+  font-style: normal;
+}
+
+html:not(.gl) .live {
+  display: none;
+}
+
+.lede {
+  max-width: 34ch;
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 1.125rem;
+}
+
+.steps {
+  display: grid;
+  gap: 4px;
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: 14px;
+  padding: 11px 14px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: .9375rem;
+  line-height: 1.5;
+  transition: background .25s, border-color .25s, color .25s;
+}
+
+.steps svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  color: var(--signal);
+}
+
+.steps b {
+  display: block;
+  font-weight: 600;
+}
+
+.steps p {
+  color: var(--muted);
+}
+
+.steps p b {
+  color: var(--ink);
+}
+
+/* The step the scene is at looks like a checked segment in the app. */
+.gl .steps li:not(.on) svg {
+  color: var(--muted);
+}
+
+.gl .steps li.on {
+  border-color: var(--signal);
+  background: var(--tint);
+}
+
+.gl .steps li.on p {
+  color: var(--ink);
+}
+
+.gl .steps li.on b {
+  color: var(--signal);
+}
+
+.monitor {
+  margin: 0;
+  width: min(100%, calc((100vh - var(--nav) - 140px) * 16 / 9));
+  justify-self: center;
+}
+
+.screen {
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--seam);
+  background: var(--well);
+}
+
+.flat {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.gl .flat {
+  visibility: hidden;
+}
+
+.status {
+  overflow: hidden;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--seam);
+  border-top: 0;
+  background: var(--panel);
+  color: var(--muted);
+  font: 12px/28px var(--mono);
+  white-space: nowrap;
+}
+
+.status b,
+.note b {
+  color: var(--figure);
+  font-weight: 400;
+}
+
+.status i {
+  color: var(--signal);
+  font-style: normal;
+}
+
+/* The Editor, as a picture of the app's window: nothing in it can be clicked. */
+.app {
+  justify-self: center;
+  width: min(100%, calc((100vh - var(--nav) - 250px) * 1040 / 600 + 34px));
+  border: 1px solid var(--seam);
+  background: var(--ground);
+  font-size: 13px;
+  line-height: 1.4;
+  container-type: inline-size;
+}
+
+.app .status {
+  border: 0;
+  border-top: 1px solid var(--seam);
+}
+
+.row1,
+.row2 {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--seam);
+  background: var(--panel);
+}
+
+.row1 {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.row2 {
+  overflow: hidden;
+  height: 34px;
+  white-space: nowrap;
+}
+
+.tools,
+.seg {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--seam);
+  border-radius: 6px;
+  background: var(--ground);
+}
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  white-space: nowrap;
+  transition: background .2s, color .2s, border-color .2s;
+}
+
+.tool svg {
+  width: 16px;
+  height: 16px;
+}
+
+.tool.on {
+  border-color: var(--signal);
+  background: var(--active);
+  color: var(--signal);
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+}
+
+.actions span {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 4px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.actions .primary {
+  background: var(--action);
+  color: #fff;
+  font-weight: 600;
+  transition: background .12s;
+}
+
+.actions .primary.down {
+  background: var(--action-press);
+}
+
+.grp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.grp b {
+  margin-right: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.grp.none {
+  color: var(--muted);
+}
+
+.sw {
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+}
+
+.sw::before {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px #ffffff40;
+}
+
+.sw.on {
+  border-color: var(--signal);
+}
+
+.seg i {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--muted);
+  font: 12px var(--mono);
+}
+
+.seg i[style]::before {
+  content: "";
+  width: 16px;
+  height: var(--t);
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.seg .on {
+  border-color: var(--signal);
+  background: var(--tint);
+  color: var(--signal);
+}
+
+.switch {
+  position: relative;
+  box-sizing: border-box;
+  width: 30px;
+  height: 16px;
+  margin-right: 4px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--seam);
+}
+
+.switch::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--muted);
+}
+
+.well {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--well);
+}
+
+.shot {
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 1040 / 600;
+}
+
+.well .shot {
+  border: 1px solid var(--seam);
+}
+
+/* Sections below the scenes */
+.sec {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(32px, 6vw, 112px);
+  align-items: center;
+  padding: clamp(88px, 11vw, 168px) var(--pad);
+  border-top: 1px solid var(--seam);
+}
+
+.sec .copy>p {
+  max-width: 46ch;
+  margin-top: 20px;
+  color: var(--muted);
+}
+
+.paste {
+  background: var(--panel);
+}
+
+.paste ul {
+  max-width: 46ch;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paste li {
+  padding: 13px 0;
+  border-top: 1px solid var(--seam);
+  color: var(--muted);
+  font-size: .9375rem;
+}
+
+.paste li b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-self: center;
+  box-sizing: border-box;
+  width: min(100%, 520px);
+  margin: 0;
+  padding: 0 20px 20px;
+  border: 1px solid var(--seam);
+  border-radius: 6px;
+  background: var(--ground);
+  font-size: .9375rem;
+}
+
+.chat figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 -20px 8px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--seam);
+  color: var(--muted);
+  font-size: .8125rem;
+}
+
+.chat figcaption b {
+  color: var(--ink);
+  font-size: .9375rem;
+  font-weight: 600;
+}
+
+.chat .them,
+.chat .me {
+  align-self: flex-start;
+  max-width: 80%;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: var(--elevated);
+}
+
+.chat .me {
+  align-self: flex-end;
+  background: var(--active);
+}
+
+.chat .pic {
+  width: 80%;
+  padding: 6px;
+}
+
+/* The Finish Note, as the app shows it by the tray. */
+.note {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 7px 12px;
+  border: 1px solid var(--seam);
+  border-radius: 6px;
+  background: var(--elevated);
+  font-size: .8125rem;
+}
+
+.note b {
+  font-family: var(--mono);
+  font-size: .75rem;
+}
+
+.note svg {
+  width: 16px;
+  height: 16px;
+  color: var(--signal);
+  stroke-width: 2;
+}
+
+.keys {
+  align-items: start;
+}
+
+.keys dl {
+  margin: 0;
+  border-top: 1px solid var(--seam);
+}
+
+.keys dl div {
+  display: grid;
+  grid-template-columns: 11.5rem 1fr;
+  gap: 16px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--seam);
+}
+
+.keys dt {
+  display: flex;
+  gap: 6px;
+}
+
+.keys dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: .9375rem;
+}
+
+.close {
+  display: block;
+  background: var(--well);
+}
+
+.close h2 {
+  font-size: clamp(2.1rem, 4vw, 3.75rem);
+  letter-spacing: -.035em;
+}
+
+.close p {
+  max-width: 50ch;
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 1.125rem;
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
+}
+
+.cta .btn {
+  height: 46px;
+  padding: 0 22px;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 32px;
+  padding: 26px var(--pad);
+  border-top: 1px solid var(--seam);
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+footer .brand {
+  margin: 0;
+}
+
+footer p {
+  margin-right: auto;
+}
+
+footer nav {
+  display: flex;
+  gap: 20px;
+}
+
+/* a narrow Editor keeps only its one filled action */
+@container (max-width: 930px) {
+  .actions span:not(.primary) {
+    display: none;
+  }
+
+  .row2 {
+    gap: 14px;
+  }
+
+  /* "Rounded corners" would be cut off at the frame */
+  .row2 .grp:nth-child(5) {
+    display: none;
+  }
+}
+
+/* too little height for every sentence: only the current step shows its own */
+@media (max-width: 1040px), (max-height: 840px) {
+  .gl .steps li:not(.on) p {
+    overflow: hidden;
+    max-height: 1.5em;
+  }
+}
+
+@media (max-width: 1040px) {
+  .stage,
+  .editor .stage,
+  .sec {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gl .stage {
+    align-content: center;
+    gap: 20px;
+  }
+
+  .nav nav {
+    display: none;
+  }
+
+  .lede {
+    max-width: 52ch;
+    margin-top: 14px;
+    font-size: 1rem;
+  }
+
+  .steps {
+    margin-top: 16px;
+  }
+
+  .steps li {
+    padding-block: 7px;
+  }
+
+  .monitor {
+    width: min(100%, calc((100vh - var(--nav) - 420px) * 16 / 9));
+  }
+
+  .editor .copy {
+    display: contents;
+  }
+
+  .editor h2 {
+    order: -1;
+  }
+
+  .app {
+    width: min(100%, calc((100vh - var(--nav) - 520px) * 1040 / 600 + 34px));
+    min-width: min(100%, 320px);
+  }
+}
+
+@media (max-width: 760px) {
+  .nav {
+    gap: 12px;
+  }
+
+  h1 {
+    font-size: clamp(1.9rem, 8.4vw, 2.4rem);
+  }
+
+  .gl .stage {
+    padding-block: 14px;
+    gap: 14px;
+  }
+
+  .steps li {
+    font-size: .875rem;
+  }
+
+  .monitor {
+    width: 100%;
+  }
+
+  .row2 {
+    display: none;
+  }
+
+  /* too narrow for six labels: the tool in use keeps its name */
+  .row1 {
+    gap: 8px;
+    padding-inline: 8px;
+  }
+
+  .tool {
+    padding: 0 7px;
+    font-size: 0;
+    gap: 0;
+  }
+
+  .actions .primary {
+    padding: 0 10px;
+  }
+
+  .tool.on {
+    gap: 7px;
+    font-size: 13px;
+  }
+
+  .app {
+    width: 100%;
+  }
+
+  .app .status {
+    font-size: 11px;
+  }
+
+  .keys dl div {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  * {
+    transition: none !important;
+  }
+}
