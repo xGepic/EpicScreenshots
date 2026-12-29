@@ -44,7 +44,7 @@ function paint() {
   layers.browser.x.clearRect(...WIN); drawBrowser(layers.browser.x, de); ver.browser++;
   paintChat();
   cap = makeCapture(de, S);
-  drawFlat($('.screen .flat').getContext('2d'), de);
+  drawFlat($('.screen .flat').getContext('2d'), de, html.classList.contains('gl'));   // under the 3D scene: the scroll's start, so nothing changes when it takes over
   // without the 3D scene the page shows the finished Capture
   const all = scenes(1, 1).a;
   cap.base(baseX, all); cap.over(overX, all);
@@ -129,10 +129,11 @@ document.fonts.load('600 18px "Mona Sans"').catch(() => {}).then(() => {
   setLang(html.lang === 'de' ? 'de' : 'en');
   // The 3D scene, where boot.js has chosen it; otherwise the still pictures stay.
   if (!html.classList.contains('gl')) return;
+  frame(0, [0, 0]);   // the first step and the status line are there before the scene is
   import('./scene.js').then(m => {
     try { m.start({ canvas: $('#gl'), layers, shot: { base: baseC, over: overC }, ver, slots: $$('[data-slot]'), screenEl, frame }); requestAnimationFrame(() => html.classList.add('lit')); }   // "lit": the 3D pictures are drawn and take over from the still ones
-    catch (err) { html.classList.remove('gl'); frame(0, [1, .9]); throw err; }   // rare: the layout changes once, to the still pictures
+    catch (err) { html.classList.remove('gl'); paint(); frame(0, [1, .9]); throw err; }   // rare: the layout changes once, to the still pictures
     // Until the key is pressed the screen is live: Lena is typing.
     setInterval(() => { if (!frozen && !document.hidden) { dots = (dots + 1) % 3; paintChat(); } }, 420);
-  }).catch(err => { html.classList.remove('gl'); frame(0, [1, .9]); console.warn('3D is off, the still pictures stay:', err); });
+  }).catch(err => { html.classList.remove('gl'); paint(); frame(0, [1, .9]); console.warn('3D is off, the still pictures stay:', err); });
 });

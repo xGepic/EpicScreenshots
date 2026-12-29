@@ -91,9 +91,10 @@ export function drawChat(x, de, dots = -1) {
 }
 
 // The whole screen on one canvas: what a visitor without the 3D scene sees. Frozen, with the Region bright.
-export function drawFlat(x, de) {
+export function drawFlat(x, de, live) {
   const [rx, ry, rw, rh] = REGION;
   drawWall(x); drawBrowser(x, de); drawChat(x, de);
+  if (live) return;   // the screen before the key is pressed
   x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.rect(0, 0, 1920, 1080); x.rect(rx, ry, rw, rh); x.fill('evenodd');
   x.strokeStyle = '#388BFD'; x.lineWidth = 2; x.strokeRect(rx, ry, rw, rh);
 }
