@@ -127,14 +127,12 @@ if (location.hostname === 'localhost') {
 // The texts on the canvases need the page's font, so the first painting waits for it.
 document.fonts.load('600 18px "Mona Sans"').catch(() => {}).then(() => {
   setLang(html.lang === 'de' ? 'de' : 'en');
-  // The 3D scene. Reduced motion or no WebGL keeps the still pictures.
-  const canGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !canGL()) return;
+  // The 3D scene, where boot.js has chosen it; otherwise the still pictures stay.
+  if (!html.classList.contains('gl')) return;
   import('./scene.js').then(m => {
-    html.classList.add('gl');
-    try { m.start({ canvas: $('#gl'), layers, shot: { base: baseC, over: overC }, ver, slots: $$('[data-slot]'), screenEl, frame }); }
-    catch (err) { html.classList.remove('gl'); frame(0, [1, .9]); throw err; }
+    try { m.start({ canvas: $('#gl'), layers, shot: { base: baseC, over: overC }, ver, slots: $$('[data-slot]'), screenEl, frame }); requestAnimationFrame(() => html.classList.add('lit')); }   // "lit": the 3D pictures are drawn and take over from the still ones
+    catch (err) { html.classList.remove('gl'); frame(0, [1, .9]); throw err; }   // rare: the layout changes once, to the still pictures
     // Until the key is pressed the screen is live: Lena is typing.
     setInterval(() => { if (!frozen && !document.hidden) { dots = (dots + 1) % 3; paintChat(); } }, 420);
-  }).catch(err => console.warn('3D is off, the still pictures stay:', err));
+  }).catch(err => { html.classList.remove('gl'); frame(0, [1, .9]); console.warn('3D is off, the still pictures stay:', err); });
 });

@@ -453,7 +453,7 @@ html:not(.gl) .live {
   height: 100%;
 }
 
-.gl .flat {
+.lit .flat {
   visibility: hidden;
 }
 
